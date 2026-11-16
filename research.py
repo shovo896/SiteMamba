@@ -910,7 +910,12 @@ def summarize_publication_results(result: pd.DataFrame) -> tuple[pd.DataFrame, p
     return summary, tests
 
 
-print("Pilot run complete. Outputs:")
+if cfg.is_publication:
+    publication_results = run_publication_loso()
+    print("Publication LOSO complete:")
+    display(publication_results.groupby("model")["MAE"].agg(["mean", "std", "count"]).sort_values("mean"))
+else:
+    print("Pilot run complete. Outputs:")
 for path in sorted(cfg.output_root.glob("*")):
     print(path.name, path.stat().st_size)
 
