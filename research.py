@@ -654,6 +654,8 @@ def fit_model(
 ) -> tuple[nn.Module, pd.DataFrame]:
     seed_everything(cfg.seed)
     model = model.to(DEVICE)
+    if epochs <= 0:
+        return model, pd.DataFrame()
     optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.learning_rate, weight_decay=cfg.weight_decay)
     history = []
     best_mae = float("inf")
@@ -706,7 +708,7 @@ full_model, full_history = fit_model(
               target_mean=train_hr_mean, target_std=train_hr_std),
     train_loader,
     val_loader,
-    cfg.epochs,
+    0 if cfg.is_publication else cfg.epochs,
 )
 full_test = evaluate_model(full_model, test_loader)
 full_metrics = regression_metrics(full_test)
@@ -796,7 +798,7 @@ for name, kwargs in ablation_specs.items():
         SiteMamba(**kwargs, target_mean=train_hr_mean, target_std=train_hr_std),
         train_loader,
         val_loader,
-        cfg.ablation_epochs,
+        0 if cfg.is_publication else cfg.ablation_epochs,
     )
     frame = evaluate_model(model, test_loader)
     ablation_rows.append({"model": name, **regression_metrics(frame)})
