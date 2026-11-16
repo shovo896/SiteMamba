@@ -98,8 +98,8 @@ cfg = Config()
 if cfg.is_publication:
     cfg = replace(
         cfg,
-        epochs=30,
-        ablation_epochs=30,
+        epochs=15,
+        ablation_epochs=15,
         max_windows_per_subject=None,
         max_train_sequences_per_subject=None,
         max_eval_sequences_per_subject=None,
@@ -849,27 +849,29 @@ def run_publication_loso(
         fold_hr_mean, fold_hr_std = training_hr_statistics(train_pids)
         for seed in seeds:
             for name, kwargs in variants.items():
-                seed_everything(seed)
-                fold_name = f"loso_{test_pid}_{name}_seed{seed}"
-                if kwargs.get("kind") == "baseline":
-                    model = BaselineSequenceModel(kwargs["backbone"], fold_hr_mean, fold_hr_std)
-                else:
-                    model = SiteMamba(
-                        use_gate=kwargs["use_gate"], use_accel=kwargs["use_accel"],
-                        is_mimo=kwargs["is_mimo"], site_dropout=kwargs["site_dropout"],
-                        target_mean=fold_hr_mean, target_std=fold_hr_std,
-                    )
-                model, history = fit_model(fold_name, model, fold_train, fold_val, cfg.epochs)
-                predictions = evaluate_model(model, fold_test)
-                predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
-                rows.append({
-                    "fold": fold_i, "seed": seed, "test_subject": test_pid, "val_subject": val_pid,
-                    "model": name, **regression_metrics(predictions),
-                })
-                pd.DataFrame(rows).to_csv(cfg.output_root / "loso_results_checkpoint.csv", index=False)
-                del model
-                gc.collect()
-                torch.cuda.empty_cache()
+                model_seeds = seeds if kwargs.get("kind") == "proposed" else (seeds[0],)
+                for seed in model_seeds:
+                    seed_everything(seed)
+                    fold_name = f"loso_{test_pid}_{name}_seed{seed}"
+                    if kwargs.get("kind") == "baseline":
+                        model = BaselineSequenceModel(kwargs["backbone"], fold_hr_mean, fold_hr_std)
+                    else:
+                        model = SiteMamba(
+                            use_gate=kwargs["use_gate"], use_accel=kwargs["use_accel"],
+                            is_mimo=kwargs["is_mimo"], site_dropout=kwargs["site_dropout"],
+                            target_mean=fold_hr_mean, target_std=fold_hr_std,
+                        )
+                    model, history = fit_model(fold_name, model, fold_train, fold_val, cfg.epochs)
+                    predictions = evaluate_model(model, fold_test)
+                    predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
+                    rows.append({
+                        "fold": fold_i, "seed": seed, "test_subject": test_pid, "val_subject": val_pid,
+                        "model": name, **regression_metrics(predictions),
+                    })
+                    pd.DataFrame(rows).to_csv(cfg.output_root / "loso_results_checkpoint.csv", index=False)
+                    del model
+                    gc.collect()
+                    torch.cuda.empty_cache()
     result = pd.DataFrame(rows)
     result.to_csv(cfg.output_root / "loso_results_complete.csv", index=False)
     summarize_publication_results(result)
