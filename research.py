@@ -41,7 +41,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from huggingface_hub import snapshot_download
-from mamba_ssm import Mamba3
+from mamba_ssm import Mamba2, Mamba3
 from scipy.stats import pearsonr, spearmanr
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 from torch.utils.data import DataLoader, Dataset
@@ -509,6 +509,65 @@ class SiteMamba(nn.Module):
         return {"hr": hr, "logvar": logvar, "weights": weights, "quality_logits": quality_logits}
 
 
+class BaselineSequenceModel(nn.Module):
+    """Matched multi-site baselines with the same local encoder, data split, and HR head."""
+    def __init__(self, backbone: str, target_mean: float, target_std: float) -> None:
+        super().__init__()
+        self.backbone_name = backbone.lower()
+        self.local_encoder = LocalSignalEncoder(len(cfg.channels), cfg.d_site)
+        self.site_embedding = nn.Parameter(torch.randn(len(cfg.sites), cfg.d_site) * 0.02)
+        self.input_projection = nn.Linear(len(cfg.sites) * cfg.d_site, cfg.d_model)
+        if self.backbone_name == "cnn":
+            self.backbone = nn.Sequential(
+                nn.Conv1d(cfg.d_model, cfg.d_model, 5, padding=2), nn.GELU(),
+                nn.Conv1d(cfg.d_model, cfg.d_model, 5, padding=2), nn.GELU(),
+            )
+        elif self.backbone_name == "lstm":
+            self.backbone = nn.LSTM(cfg.d_model, cfg.d_model // 2, num_layers=2,
+                                    batch_first=True, bidirectional=True)
+        elif self.backbone_name == "transformer":
+            layer = nn.TransformerEncoderLayer(cfg.d_model, nhead=4, dim_feedforward=4 * cfg.d_model,
+                                               dropout=0.1, batch_first=True, norm_first=True)
+            self.backbone = nn.TransformerEncoder(layer, num_layers=2)
+        elif self.backbone_name == "mamba2":
+            self.backbone = nn.ModuleList([
+                Mamba2(d_model=cfg.d_model, d_state=cfg.d_state, d_conv=4, expand=2)
+                for _ in range(cfg.n_layers)
+            ])
+        else:
+            raise ValueError(f"Unknown baseline backbone: {backbone}")
+        self.norm = nn.LayerNorm(cfg.d_model)
+        self.hr_head = nn.Sequential(nn.Linear(cfg.d_model, 64), nn.SiLU(), nn.Linear(64, 1))
+        self.logvar_head = nn.Sequential(nn.Linear(cfg.d_model, 32), nn.SiLU(), nn.Linear(32, 1))
+        self.register_buffer("target_mean", torch.tensor(float(target_mean)))
+        self.register_buffer("target_std", torch.tensor(float(max(target_std, 1.0))))
+
+    def forward(self, x: torch.Tensor, motion: torch.Tensor, availability_mask=None) -> dict[str, torch.Tensor]:
+        batch, length, sites, channels, samples = x.shape
+        flat = x.reshape(batch * length * sites, channels, samples)
+        z = self.local_encoder(flat).reshape(batch, length, sites, cfg.d_site)
+        z = z + self.site_embedding[None, None, :, :]
+        if availability_mask is None:
+            availability_mask = torch.ones((batch, length, sites), dtype=torch.bool, device=x.device)
+        weights = availability_mask.float()
+        weights = weights / weights.sum(dim=-1, keepdim=True).clamp_min(1.0)
+        h = self.input_projection((z * weights.unsqueeze(-1)).reshape(batch, length, sites * cfg.d_site))
+        if self.backbone_name == "cnn":
+            h = self.backbone(h.transpose(1, 2)).transpose(1, 2)
+        elif self.backbone_name == "lstm":
+            h, _ = self.backbone(h)
+        elif self.backbone_name == "transformer":
+            h = self.backbone(h)
+        else:
+            for block in self.backbone:
+                h = h + block(h)
+        h = self.norm(h)
+        hr = self.target_mean + self.target_std * self.hr_head(h).squeeze(-1)
+        logvar = self.logvar_head(h).squeeze(-1).clamp(-6.0, 6.0)
+        quality = torch.log(weights.clamp_min(1e-8))
+        return {"hr": hr, "logvar": logvar, "weights": weights, "quality_logits": quality}
+
+
 batch = next(iter(train_loader))
 sanity_model = SiteMamba(target_mean=train_hr_mean, target_std=train_hr_std).to(DEVICE)
 with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.bfloat16):
@@ -769,12 +828,17 @@ plt.show()
 def run_publication_loso(
     variants: dict[str, dict] | None = None,
     test_participants: list[str] | None = None,
+    seeds: tuple[int, ...] = (11, 22, 33),
 ) -> pd.DataFrame:
     if not cfg.is_publication:
         raise RuntimeError("Set SITEMAMBA_RUN_MODE=publication before running the full LOSO study.")
     variants = variants or {
-        "full_mimo_gate_accel": dict(use_gate=True, use_accel=True, is_mimo=True, site_dropout=cfg.site_dropout),
-        **ablation_specs,
+        "cnn": {"kind": "baseline", "backbone": "cnn"},
+        "lstm": {"kind": "baseline", "backbone": "lstm"},
+        "transformer": {"kind": "baseline", "backbone": "transformer"},
+        "mamba2": {"kind": "baseline", "backbone": "mamba2"},
+        "sitemamba_mamba3": {"kind": "proposed", "use_gate": True, "use_accel": True,
+                              "is_mimo": True, "site_dropout": cfg.site_dropout},
     }
     test_participants = test_participants or participants
     rows = []
@@ -783,31 +847,67 @@ def run_publication_loso(
         train_pids = [p for p in participants if p not in {test_pid, val_pid}]
         fold_train, fold_val, fold_test = make_loaders(train_pids, val_pid, test_pid)
         fold_hr_mean, fold_hr_std = training_hr_statistics(train_pids)
-        for name, kwargs in variants.items():
-            fold_name = f"loso_{test_pid}_{name}"
-            model, history = fit_model(
-                fold_name,
-                SiteMamba(**kwargs, target_mean=fold_hr_mean, target_std=fold_hr_std),
-                fold_train,
-                fold_val,
-                cfg.epochs,
-            )
-            predictions = evaluate_model(model, fold_test)
-            predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
-            rows.append({
-                "fold": fold_i,
-                "test_subject": test_pid,
-                "val_subject": val_pid,
-                "model": name,
-                **regression_metrics(predictions),
-            })
-            pd.DataFrame(rows).to_csv(cfg.output_root / "loso_results_checkpoint.csv", index=False)
-            del model
-            gc.collect()
-            torch.cuda.empty_cache()
+        for seed in seeds:
+            for name, kwargs in variants.items():
+                seed_everything(seed)
+                fold_name = f"loso_{test_pid}_{name}_seed{seed}"
+                if kwargs.get("kind") == "baseline":
+                    model = BaselineSequenceModel(kwargs["backbone"], fold_hr_mean, fold_hr_std)
+                else:
+                    model = SiteMamba(
+                        use_gate=kwargs["use_gate"], use_accel=kwargs["use_accel"],
+                        is_mimo=kwargs["is_mimo"], site_dropout=kwargs["site_dropout"],
+                        target_mean=fold_hr_mean, target_std=fold_hr_std,
+                    )
+                model, history = fit_model(fold_name, model, fold_train, fold_val, cfg.epochs)
+                predictions = evaluate_model(model, fold_test)
+                predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
+                rows.append({
+                    "fold": fold_i, "seed": seed, "test_subject": test_pid, "val_subject": val_pid,
+                    "model": name, **regression_metrics(predictions),
+                })
+                pd.DataFrame(rows).to_csv(cfg.output_root / "loso_results_checkpoint.csv", index=False)
+                del model
+                gc.collect()
+                torch.cuda.empty_cache()
     result = pd.DataFrame(rows)
     result.to_csv(cfg.output_root / "loso_results_complete.csv", index=False)
+    summarize_publication_results(result)
     return result
+
+
+def summarize_publication_results(result: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Participant-level 95% bootstrap CI and paired tests against SiteMamba."""
+    rng = np.random.default_rng(2026)
+    summary_rows = []
+    for model, group in result.groupby("model"):
+        values = group.groupby("test_subject", as_index=False)["MAE"].mean()["MAE"].to_numpy()
+        boots = np.array([np.mean(rng.choice(values, len(values), replace=True)) for _ in range(5000)])
+        summary_rows.append({"model": model, "participant_mean_MAE": values.mean(),
+                             "participant_sd_MAE": values.std(ddof=1), "CI95_low": np.quantile(boots, .025),
+                             "CI95_high": np.quantile(boots, .975), "participants": len(values)})
+    summary = pd.DataFrame(summary_rows).sort_values("participant_mean_MAE")
+    proposed = result[result.model == "sitemamba_mamba3"].groupby("test_subject").MAE.mean()
+    test_rows = []
+    from scipy.stats import ttest_rel, wilcoxon
+    for model in sorted(set(result.model) - {"sitemamba_mamba3"}):
+        baseline = result[result.model == model].groupby("test_subject").MAE.mean()
+        common = proposed.index.intersection(baseline.index)
+        delta = (baseline.loc[common] - proposed.loc[common]).to_numpy()
+        test_rows.append({"comparison": f"{model} - sitemamba_mamba3", "n": len(delta),
+                          "mean_MAE_difference": delta.mean(), "paired_t_p": ttest_rel(baseline.loc[common], proposed.loc[common]).pvalue,
+                          "wilcoxon_p": wilcoxon(delta).pvalue if np.any(delta) else np.nan})
+    tests = pd.DataFrame(test_rows)
+    summary.to_csv(cfg.output_root / "final_model_summary_CI95.csv", index=False)
+    tests.to_csv(cfg.output_root / "paired_participant_tests.csv", index=False)
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.errorbar(summary["participant_mean_MAE"], summary["model"],
+                xerr=[summary["participant_mean_MAE"] - summary["CI95_low"],
+                      summary["CI95_high"] - summary["participant_mean_MAE"]], fmt="o")
+    ax.set_xlabel("Participant-level MAE (BPM), 95% bootstrap CI")
+    fig.tight_layout()
+    fig.savefig(cfg.output_root / "final_model_comparison_CI95.png", dpi=180, bbox_inches="tight")
+    return summary, tests
 
 
 print("Pilot run complete. Outputs:")
