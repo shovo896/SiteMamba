@@ -1,0 +1,2 @@
+model,epoch,train_loss,val_MAE,seconds
+no_accelerometer,1,493.0737045575988,88.0380630493164,1.200490951538086

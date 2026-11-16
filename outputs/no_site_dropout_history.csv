@@ -1,0 +1,2 @@
+model,epoch,train_loss,val_MAE,seconds
+no_site_dropout,1,492.5250894798423,88.1298599243164,1.2827632427215576
