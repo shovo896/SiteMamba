@@ -77,8 +77,8 @@ class Config:
     batch_size: int = 4
     learning_rate: float = 3e-4
     weight_decay: float = 1e-3
-    epochs: int = 2
-    ablation_epochs: int = 1
+    epochs: int = 5
+    ablation_epochs: int = 3
     site_dropout: float = 0.25
     tolerance_ms: float = 500.0
     max_gap_ms: float = 1500.0
@@ -363,6 +363,16 @@ print("train/val/test subjects:", train_subjects, val_subject, test_subject)
 print("train/val/test sequences:", len(train_loader.dataset), len(val_loader.dataset), len(test_loader.dataset))
 assert len(train_loader.dataset) and len(val_loader.dataset) and len(test_loader.dataset)
 
+
+def training_hr_statistics(subjects: Iterable[str]) -> tuple[float, float]:
+    values = [np.asarray(np.load(cache_dir(pid) / "hr.npy", mmap_mode="r"), dtype=np.float32) for pid in subjects]
+    joined = np.concatenate(values)
+    return float(np.mean(joined)), float(max(np.std(joined), 1.0))
+
+
+train_hr_mean, train_hr_std = training_hr_statistics(train_subjects)
+print("training-only HR mean/std:", train_hr_mean, train_hr_std)
+
 # %% [markdown]
 # ## 4. Quality-aware MIMO Mamba-3
 #
@@ -399,12 +409,16 @@ class SiteMamba(nn.Module):
         use_accel: bool = True,
         is_mimo: bool = True,
         site_dropout: float = 0.25,
+        target_mean: float = 75.0,
+        target_std: float = 20.0,
     ) -> None:
         super().__init__()
         self.use_gate = use_gate
         self.use_accel = use_accel
         self.is_mimo = is_mimo
         self.site_dropout = site_dropout
+        self.register_buffer("target_mean", torch.tensor(float(target_mean)))
+        self.register_buffer("target_std", torch.tensor(float(max(target_std, 1.0))))
         self.local_encoder = LocalSignalEncoder(len(cfg.channels), cfg.d_site)
         self.site_embedding = nn.Parameter(torch.randn(len(cfg.sites), cfg.d_site) * 0.02)
         self.quality_head = nn.Sequential(
@@ -489,13 +503,14 @@ class SiteMamba(nn.Module):
             h = h + block(norm(h))
         h = h[:, :length]
         h = self.final_norm(h)
-        hr = self.hr_head(h).squeeze(-1)
+        # Training-participant statistics make optimization well-conditioned without test leakage.
+        hr = self.target_mean + self.target_std * self.hr_head(h).squeeze(-1)
         logvar = self.logvar_head(h).squeeze(-1).clamp(-6.0, 6.0)
         return {"hr": hr, "logvar": logvar, "weights": weights, "quality_logits": quality_logits}
 
 
 batch = next(iter(train_loader))
-sanity_model = SiteMamba().to(DEVICE)
+sanity_model = SiteMamba(target_mean=train_hr_mean, target_std=train_hr_std).to(DEVICE)
 with torch.no_grad(), torch.autocast(device_type="cuda", dtype=torch.bfloat16):
     sanity_out = sanity_model(batch["x"].to(DEVICE), batch["motion"].to(DEVICE))
 print({k: tuple(v.shape) for k, v in sanity_out.items()})
@@ -628,7 +643,8 @@ def fit_model(
 # %%
 full_model, full_history = fit_model(
     "full_mimo_gate_accel",
-    SiteMamba(use_gate=True, use_accel=True, is_mimo=True, site_dropout=cfg.site_dropout),
+    SiteMamba(use_gate=True, use_accel=True, is_mimo=True, site_dropout=cfg.site_dropout,
+              target_mean=train_hr_mean, target_std=train_hr_std),
     train_loader,
     val_loader,
     cfg.epochs,
@@ -716,7 +732,13 @@ ablation_specs = {
 ablation_rows = [{"model": "full_mimo_gate_accel", **full_metrics}]
 for name, kwargs in ablation_specs.items():
     print("\nABLATION:", name, kwargs)
-    model, history = fit_model(name, SiteMamba(**kwargs), train_loader, val_loader, cfg.ablation_epochs)
+    model, history = fit_model(
+        name,
+        SiteMamba(**kwargs, target_mean=train_hr_mean, target_std=train_hr_std),
+        train_loader,
+        val_loader,
+        cfg.ablation_epochs,
+    )
     frame = evaluate_model(model, test_loader)
     ablation_rows.append({"model": name, **regression_metrics(frame)})
     history.to_csv(cfg.output_root / f"{name}_history.csv", index=False)
@@ -760,9 +782,16 @@ def run_publication_loso(
         val_pid = participants[(participants.index(test_pid) + 1) % len(participants)]
         train_pids = [p for p in participants if p not in {test_pid, val_pid}]
         fold_train, fold_val, fold_test = make_loaders(train_pids, val_pid, test_pid)
+        fold_hr_mean, fold_hr_std = training_hr_statistics(train_pids)
         for name, kwargs in variants.items():
             fold_name = f"loso_{test_pid}_{name}"
-            model, history = fit_model(fold_name, SiteMamba(**kwargs), fold_train, fold_val, cfg.epochs)
+            model, history = fit_model(
+                fold_name,
+                SiteMamba(**kwargs, target_mean=fold_hr_mean, target_std=fold_hr_std),
+                fold_train,
+                fold_val,
+                cfg.epochs,
+            )
             predictions = evaluate_model(model, fold_test)
             predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
             rows.append({
