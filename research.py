@@ -27,6 +27,12 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Iterable
 
+os.environ.setdefault("CUDA_HOME", "/usr/local/cuda-12.8")
+os.environ.setdefault("CC", "/usr/bin/gcc")
+os.environ.setdefault("CXX", "/usr/bin/g++")
+if "/usr/local/cuda-12.8/bin" not in os.environ.get("PATH", ""):
+    os.environ["PATH"] = "/usr/local/cuda-12.8/bin:" + os.environ.get("PATH", "")
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
@@ -406,7 +412,10 @@ class SiteMamba(nn.Module):
         )
         self.input_projection = nn.Linear(len(cfg.sites) * cfg.d_site, cfg.d_model)
         self.norms = nn.ModuleList([nn.LayerNorm(cfg.d_model) for _ in range(cfg.n_layers)])
-        chunk_size = 16 if is_mimo else 64
+        # A10G has a lower shared-memory ceiling than datacenter H100 GPUs. A tile of 8 keeps the
+        # genuine MIMO backward kernel below that ceiling. The causal length is padded internally.
+        chunk_size = 8 if is_mimo else 64
+        self.chunk_size = chunk_size
         self.blocks = nn.ModuleList([
             Mamba3(
                 d_model=cfg.d_model,
@@ -473,8 +482,12 @@ class SiteMamba(nn.Module):
 
         grouped = (z * weights.unsqueeze(-1)).reshape(batch, length, sites * cfg.d_site)
         h = self.input_projection(grouped)
+        pad_length = (-length) % self.chunk_size
+        if pad_length:
+            h = F.pad(h, (0, 0, 0, pad_length))
         for norm, block in zip(self.norms, self.blocks):
             h = h + block(norm(h))
+        h = h[:, :length]
         h = self.final_norm(h)
         hr = self.hr_head(h).squeeze(-1)
         logvar = self.logvar_head(h).squeeze(-1).clamp(-6.0, 6.0)
@@ -600,9 +613,9 @@ def fit_model(
         print(row)
         if row["val_MAE"] < best_mae:
             best_mae = row["val_MAE"]
-            torch.save({"state_dict": model.state_dict(), "config": asdict(cfg), "name": name}, best_path)
-    checkpoint = torch.load(best_path, map_location=DEVICE, weights_only=True)
-    model.load_state_dict(checkpoint["state_dict"])
+            torch.save(model.state_dict(), best_path)
+    state_dict = torch.load(best_path, map_location=DEVICE, weights_only=True)
+    model.load_state_dict(state_dict)
     return model, pd.DataFrame(history)
 
 # %% [markdown]
