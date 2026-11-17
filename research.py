@@ -843,37 +843,49 @@ def run_publication_loso(
                               "is_mimo": True, "site_dropout": cfg.site_dropout},
     }
     test_participants = test_participants or participants
-    rows = []
+    checkpoint_path = cfg.output_root / "loso_results_checkpoint.csv"
+    if checkpoint_path.exists():
+        checkpoint_df = pd.read_csv(checkpoint_path)
+        rows = checkpoint_df.to_dict("records")
+    else:
+        rows = []
+    completed = {
+        (str(row["test_subject"]), str(row["model"]), int(row["seed"]))
+        for row in rows
+    }
     for fold_i, test_pid in enumerate(test_participants):
         val_pid = participants[(participants.index(test_pid) + 1) % len(participants)]
         train_pids = [p for p in participants if p not in {test_pid, val_pid}]
         fold_train, fold_val, fold_test = make_loaders(train_pids, val_pid, test_pid)
         fold_hr_mean, fold_hr_std = training_hr_statistics(train_pids)
-        for seed in seeds:
-            for name, kwargs in variants.items():
-                model_seeds = seeds if kwargs.get("kind") == "proposed" else (seeds[0],)
-                for seed in model_seeds:
-                    seed_everything(seed)
-                    fold_name = f"loso_{test_pid}_{name}_seed{seed}"
-                    if kwargs.get("kind") == "baseline":
-                        model = BaselineSequenceModel(kwargs["backbone"], fold_hr_mean, fold_hr_std)
-                    else:
-                        model = SiteMamba(
-                            use_gate=kwargs["use_gate"], use_accel=kwargs["use_accel"],
-                            is_mimo=kwargs["is_mimo"], site_dropout=kwargs["site_dropout"],
-                            target_mean=fold_hr_mean, target_std=fold_hr_std,
-                        )
-                    model, history = fit_model(fold_name, model, fold_train, fold_val, cfg.epochs)
-                    predictions = evaluate_model(model, fold_test)
-                    predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
-                    rows.append({
-                        "fold": fold_i, "seed": seed, "test_subject": test_pid, "val_subject": val_pid,
-                        "model": name, **regression_metrics(predictions),
-                    })
-                    pd.DataFrame(rows).to_csv(cfg.output_root / "loso_results_checkpoint.csv", index=False)
-                    del model
-                    gc.collect()
-                    torch.cuda.empty_cache()
+        for name, kwargs in variants.items():
+            model_seeds = seeds if kwargs.get("kind") == "proposed" else (seeds[0],)
+            for seed in model_seeds:
+                if (str(test_pid), name, int(seed)) in completed:
+                    print(f"[resume] skipping completed {test_pid} {name} seed={seed}")
+                    continue
+                seed_everything(seed)
+                fold_name = f"loso_{test_pid}_{name}_seed{seed}"
+                if kwargs.get("kind") == "baseline":
+                    model = BaselineSequenceModel(kwargs["backbone"], fold_hr_mean, fold_hr_std)
+                else:
+                    model = SiteMamba(
+                        use_gate=kwargs["use_gate"], use_accel=kwargs["use_accel"],
+                        is_mimo=kwargs["is_mimo"], site_dropout=kwargs["site_dropout"],
+                        target_mean=fold_hr_mean, target_std=fold_hr_std,
+                    )
+                model, history = fit_model(fold_name, model, fold_train, fold_val, cfg.epochs)
+                predictions = evaluate_model(model, fold_test)
+                predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
+                rows.append({
+                    "fold": fold_i, "seed": seed, "test_subject": test_pid, "val_subject": val_pid,
+                    "model": name, **regression_metrics(predictions),
+                })
+                completed.add((str(test_pid), name, int(seed)))
+                pd.DataFrame(rows).to_csv(checkpoint_path, index=False)
+                del model
+                gc.collect()
+                torch.cuda.empty_cache()
     result = pd.DataFrame(rows)
     result.to_csv(cfg.output_root / "loso_results_complete.csv", index=False)
     summarize_publication_results(result)
