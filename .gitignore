@@ -1,1 +1,6 @@
 /.qodo
+outputs/sitemamba_outputs_csv.tgz
+outputs/aws_final/*_best.pt
+outputs/aws_final/*_predictions.csv
+outputs/aws_final/*.tgz
+__pycache__/
