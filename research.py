@@ -651,8 +651,9 @@ def fit_model(
     train_dl: DataLoader,
     val_dl: DataLoader,
     epochs: int,
+    seed: int | None = None,
 ) -> tuple[nn.Module, pd.DataFrame]:
-    seed_everything(cfg.seed)
+    seed_everything(cfg.seed if seed is None else seed)
     model = model.to(DEVICE)
     if epochs <= 0:
         return model, pd.DataFrame()
@@ -874,7 +875,7 @@ def run_publication_loso(
                         is_mimo=kwargs["is_mimo"], site_dropout=kwargs["site_dropout"],
                         target_mean=fold_hr_mean, target_std=fold_hr_std,
                     )
-                model, history = fit_model(fold_name, model, fold_train, fold_val, cfg.epochs)
+                model, history = fit_model(fold_name, model, fold_train, fold_val, cfg.epochs, seed=seed)
                 predictions = evaluate_model(model, fold_test)
                 predictions.to_csv(cfg.output_root / f"{fold_name}_predictions.csv", index=False)
                 rows.append({
