@@ -26,6 +26,8 @@ class OutputHead(nn.Module):
         super().__init__(); self.hr = nn.Sequential(nn.Linear(d,64),nn.SiLU(),nn.Linear(64,1)); self.lv=nn.Sequential(nn.Linear(d,32),nn.SiLU(),nn.Linear(32,1)); self.register_buffer('mean',torch.tensor(float(mean))); self.register_buffer('std',torch.tensor(float(max(std,1.0))))
     def out(self,h,w):
         return {'hr':self.mean+self.std*self.hr(h).squeeze(-1),'logvar':self.lv(h).squeeze(-1).clamp(-6,6),'weights':w}
+    def forward(self,h,w):
+        return self.out(h,w)
 
 class ETCN(nn.Module):
     def __init__(self, mean, std):
