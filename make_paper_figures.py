@@ -19,6 +19,9 @@ def save(fig, name):
     fig.savefig(OUT / f'{name}.pdf', bbox_inches='tight')
     plt.close(fig)
 
+
+    
+
 metrics = pd.read_csv(DATA / 'loso_results_complete.csv')
 summary = pd.read_csv(DATA / 'final_model_summary_CI95.csv')
 frames = []
