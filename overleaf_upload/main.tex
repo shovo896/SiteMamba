@@ -814,36 +814,36 @@ The calibration curve shows that bins assigned greater uncertainty generally exh
 \subsection{Quality Gate Behaviour}
 The quality gate is intended to redistribute reliance among sites, not to provide a causal physiological explanation. Figure~\ref{fig:weight-results} first tests for a degenerate solution: the mean and distribution views show whether all windows collapse onto one branch. Figure~\ref{fig:motion-results} then relates the learned weights to observed motion. The signed, site-dependent relationships in Fig.~\ref{fig:dynamic} and the binned summaries indicate that the gate is context dependent rather than a fixed global weighting. Because these associations can also reflect dataset-specific acquisition patterns, we do not interpret them as evidence that motion causes a particular site weight.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig12_site_weights}\hfill
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig13_weight_distributions}
-\caption{Learned site-weight behaviour. Left: mean contribution by site. Right: window-level weight distributions. Nonzero variation across branches is necessary for an adaptive gate, but the weights remain model-internal quantities.}
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig12_site_weights}\\[0.3em]
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig13_weight_distributions}
+\caption{Learned site-weight behaviour. Top: mean contribution by site. Bottom: window-level weight distributions. Nonzero variation across branches is necessary for an adaptive gate, but the weights remain model-internal quantities.}
 \label{fig:weight-results}
-\end{figure*}
+\end{figure}
 
 The mean-weight panel shows a clear preference structure, while the distribution panel demonstrates that the allocation is not constant. A fixed weighted average would appear as a narrow distribution around one value for each site; the broader distributions indicate window-dependent modulation. At the same time, unequal average weights may reflect persistent acquisition-quality differences. The gate should therefore be interpreted as a predictive allocation mechanism whose behaviour is auditable, not as a physiological ranking of body sites.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig14_motion_gate}\hfill
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig16_motion_bins}
-\caption{Motion-conditioned gate analysis. Left: window-level gate weight versus motion. Right: summaries across motion quintiles. The panels complement the correlation matrix in Fig.~\ref{fig:dynamic} by exposing nonlinear and site-specific responses.}
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig14_motion_gate}\\[0.3em]
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig16_motion_bins}
+\caption{Motion-conditioned gate analysis. Top: window-level gate weight versus motion. Bottom: summaries across motion quintiles. The panels complement the correlation matrix in Fig.~\ref{fig:dynamic} by exposing nonlinear and site-specific responses.}
 \label{fig:motion-results}
-\end{figure*}
+\end{figure}
 
 The motion analysis adds an important qualification. Window-level scatter is broad, so motion alone does not determine a site weight. Nevertheless, the quintile analysis shows that performance changes across motion regimes and deteriorates in the most difficult regime. This combination---weak determinism at the individual-window level but systematic change after aggregation---is compatible with a gate that uses motion jointly with validity and signal-quality features. It also argues against replacing the learned gate with one hand-written motion threshold.
 
 \subsection{Stability, Ablation, and Surrogate Explanations}
 The complete LOSO result and the five-fold ablation answer different questions. Fold stability assesses whether the primary ranking is dominated by a few participants; the matched ablation asks which components remain useful under a controlled but smaller budget. Figure~\ref{fig:stability-ablation} shows why the no-accelerometer result must be reported rather than hidden: auxiliary sensing is not automatically beneficial. The secondary result supports component-level diagnosis but is too small to replace the 20-participant primary analysis.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig17_fold_stability}\hfill
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig18_ablation}
-\caption{Robustness and component analysis. Left: fold-level stability for the complete participant-wise comparison. Right: matched ablation results from the controlled five-fold study. The two panels are kept separate because their sample sizes and inferential roles differ.}
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig17_fold_stability}\\[0.3em]
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig18_ablation}
+\caption{Robustness and component analysis. Top: fold-level stability for the complete participant-wise comparison. Bottom: matched ablation results from the controlled five-fold study. The two panels are kept separate because their sample sizes and inferential roles differ.}
 \label{fig:stability-ablation}
-\end{figure*}
+\end{figure}
 
 The stability panel shows that between-participant variation remains material for every model, even when the mean ranking favours SiteMamba. The ablation panel is more diagnostic than competitive: removing the accelerometer improves the mean under the smaller protocol, while removing the quality gate or site-related regularization changes performance in the opposite direction. This result does not imply that inertial sensing is intrinsically harmful. It indicates that an auxiliary branch must provide information that exceeds the noise and optimization burden introduced by its fusion pathway.
 
@@ -857,13 +857,13 @@ For prospective use, the model should return a prediction together with its unce
 
 SHAP and LIME are applied only to a surrogate of the gate-level summary. Figure~\ref{fig:surrogate-results} shows that both methods emphasize motion- and weight-related features, but their scales and signs are not directly interchangeable. Agreement can support a behavioural interpretation of the gate; disagreement is retained as uncertainty. Neither method identifies a biological mechanism or converts association into causation.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.49\textwidth,height=0.29\textheight,keepaspectratio]{fig19_shap_gate_surrogate}\hfill
-\includegraphics[width=0.49\textwidth,height=0.29\textheight,keepaspectratio]{fig20_lime_gate_surrogate}
-\caption{Gate-level surrogate explanations. Left: global SHAP importance. Right: local LIME contributions. The analyses explain the fitted gate surrogate within this dataset; they do not establish causal physiological importance.}
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig19_shap_gate_surrogate}\\[0.3em]
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig20_lime_gate_surrogate}
+\caption{Gate-level surrogate explanations. Top: global SHAP importance. Bottom: local LIME contributions. The analyses explain the fitted gate surrogate within this dataset; they do not establish causal physiological importance.}
 \label{fig:surrogate-results}
-\end{figure*}
+\end{figure}
 
 The global SHAP summary assigns the largest importance to a motion-derived feature, whereas the local LIME explanation mixes positive and negative contributions from motion and weight conditions. This difference is expected: SHAP aggregates behaviour over the analysed sample, while LIME explains a local neighbourhood. The two plots therefore answer different questions. Their common value is to expose which gate inputs deserve stress testing; neither plot validates those inputs as causal determinants of physiological error.
 
@@ -893,7 +893,7 @@ What do SHAP/LIME explain? & Fig.~\ref{fig:surrogate-results} & Behaviour of a g
 \end{tabularx}
 \end{table*}
 
-\FloatBarrier
+\clearpage
 \section{Discussion}
 The principal finding is methodological as well as numerical. Under a complete 20-participant LOSO protocol, SiteMamba achieves the lowest mean MAE among the evaluated sequence baselines. The paired analysis supports an advantage over CNN, LSTM, and Transformer, whereas the evidence relative to Mamba-2 is mixed across tests. This distinction matters: the results justify describing SiteMamba as the best-performing model in the present primary experiment, but they do not justify claiming universal superiority over every state-space implementation.
 
