@@ -652,16 +652,23 @@ Algorithms~\ref{alg:loso} and \ref{alg:dynamic} are executable summaries of the 
 
 \section{Experimental Design}
 \subsection{Primary 20-Fold LOSO Protocol}
-The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; a validation participant is selected from the remaining participants, and all other participants form the training set. Normalization, feature statistics, checkpoint selection, and predictions follow this split. The final participant-level MAE is computed after aggregating all test windows for that participant.
+The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; one participant from the remaining set is reserved for validation; and all other participants form the training set. Window extraction is performed within each participant record, but all fitted operations remain fold isolated: normalization statistics, quality-feature standardization, model parameters, early-stopping decisions, and checkpoint selection are computed without the held-out participant. The selected checkpoint is evaluated once on all windows from participant $k$, after which window-level predictions are aggregated to participant-level MAE, RMSE, correlation, and bias. The 20 resulting participant scores are the statistical units for confidence intervals and paired tests.
+
+This protocol answers a deliberately narrow question: can a system trained on the remaining participants estimate the target for an unseen participant from the same study cohort? It does not use the test participant to tune thresholds, reject difficult windows, or select epochs. Consequently, it is stronger than a window-random split but remains an internal subject-independent evaluation rather than external clinical validation.
 
 \subsection{Secondary SOTA and Ablation Protocol}
-To control the cost of a broad comparison, the secondary study uses five held-out folds (P1, P5, P9, P13, P17), a separate validation participant per fold, 15 epochs, and seeds 11, 22, and 33. It contains 120 completed runs: three SOTA baselines and five matched SiteMamba/ablation variants. These results are not substituted for the complete LOSO experiment.
+To control the cost of a broad comparison, the secondary study uses five prespecified held-out folds (P1, P5, P9, P13, P17). Each fold again reserves a separate validation participant and excludes the test participant from fitted preprocessing and checkpoint choice. Every method uses 15 epochs and seeds 11, 22, and 33. The study contains 120 completed runs across the SOTA baselines and matched SiteMamba/ablation variants. Seed-level predictions are summarized within fold before the five fold-level values are used for the reported secondary statistics. These results are not substituted for the complete LOSO experiment: they support controlled component analysis, not a stronger generalization claim than the 20-fold study.
+
+\subsection{Training Infrastructure and Computational Budget}
+The archived execution record identifies an AWS-hosted NVIDIA A10G GPU with PyTorch 2.11.0 and CUDA 12.8. The complete training, baseline, ablation, figure-generation, and verification campaign occupied approximately four calendar days of AWS GPU experimentation. This duration describes the full experimental campaign rather than the uninterrupted runtime of one model or one fold. Mixed-precision CUDA execution was used where supported by the training implementation, and GPU memory was released between completed runs.
+
+Hardware provenance is reported to make the computational scope auditable, not to imply a hardware-normalized comparison with other studies. The paper does not claim an A100 configuration because the archived execution logs identify A10G for the executed runs. Exact instance type, GPU count, and cloud cost are not inferred where they are absent from the preserved record.
 
 \subsection{Metrics and Statistical Analysis}
-We report MAE, RMSE, Pearson correlation, and bias. For the 20-fold analysis, confidence intervals use the 20 participant-level scores. Paired tests use the same held-out participants for each model. For the five-fold study, seeds are first averaged within each fold; confidence intervals and paired tests then use the five folds as statistical units. We report paired $t$-tests, Wilcoxon signed-rank tests, and Cohen's $d_z$; the smaller study is interpreted cautiously because it has only five pairs.
+We report MAE, RMSE, Pearson correlation, and bias because they diagnose different aspects of error. MAE summarizes typical absolute deviation; RMSE is more sensitive to large departures; correlation measures co-variation; and bias/agreement plots expose systematic offset. For the 20-fold analysis, confidence intervals use the 20 participant-level scores and paired tests compare models on the same held-out participants. For the five-fold study, seeds are first averaged within each fold; confidence intervals and paired tests then use the five fold-level values. We report paired $t$-tests, Wilcoxon signed-rank tests, and Cohen's $d_z$, but interpret the smaller study cautiously because five pairs cannot support finely resolved ranking claims.
 
 \subsection{Implementation and Reproducibility}
-All compared models receive the same windowed inputs and participant-wise split. The secondary study uses 15 epochs and the fixed seeds $\{11,22,33\}$; the full LOSO run uses the configured publication-training schedule recorded in the executed notebook. We save the participant-level predictions, checkpoint selected from validation data, training history, and summary metrics. The local project contains the executed notebooks, analysis scripts, CSV exports, figures, and LaTeX source so that the reported tables can be regenerated without access to the terminated cloud instance.
+All compared models receive the same windowed inputs and participant-wise split. The secondary study uses 15 epochs and the fixed seeds $\{11,22,33\}$; the full LOSO run uses the publication-training schedule preserved in the executed notebook. For every completed run, the workflow stores participant-level predictions, the validation-selected checkpoint, training history, and summary metrics before the next run begins. The local project contains the executed notebooks, analysis scripts, CSV exports, figures, and LaTeX source required to regenerate the reported tables and diagnostics without access to the terminated cloud instance. This preserves result provenance even though it does not recreate the original cloud environment automatically.
 
 \begin{table}[t]
 \caption{Evaluation design used in the paper.}
@@ -675,6 +682,8 @@ Statistical unit & Held-out participant\\
 Secondary comparison & Five subject-wise folds\\
 Secondary seeds & 11, 22, 33\\
 Secondary epochs & 15\\
+Execution hardware & AWS NVIDIA A10G (archived run)\\
+Campaign duration & Approximately four calendar days\\
 Metrics & MAE, RMSE, Pearson $r$, bias\\
 Model selection & Lowest validation MAE\\
 \bottomrule
