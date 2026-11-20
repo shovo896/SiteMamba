@@ -651,6 +651,11 @@ Algorithms~\ref{alg:loso} and \ref{alg:dynamic} are executable summaries of the 
 \end{algorithm}
 
 \section{Experimental Design}
+\subsection{Dataset and Analysis Cohort}
+We use the public \emph{Multi-site PPG} dataset (the \texttt{snowballlab/Multisite-PPG} release), specifically its ECG-aligned \texttt{ppg\_windowed\_data} subset. The analysis cohort comprises 20 participants (P1--P20) recorded simultaneously at four wearable sites: Earring, Ring, Watch, and Necklace. For each site, the retained input is an 8-second window containing green PPG and tri-axial accelerometry; the paired target is the released ECG-derived heart-rate label. The downloaded subset contains 80 participant--site files (20 participants $\times$ 4 sites; approximately 5.38~GB) and is distributed under CC BY-NC 4.0.
+
+We align the four device streams using their released window timestamps: the site with the fewest windows supplies the reference times, and a nearest window from every other site is retained only when its timestamp lies within 500~ms. Signals are downsampled from 100 to 25~Hz, yielding 200 samples per 8-second channel; each input window is standardized independently, while raw accelerometer variability is retained for the motion score. Labels outside 30--240~BPM are removed. A model example then consists of 53 consecutive overlapping windows (about 60 seconds), with no sequence crossing a participant boundary. This description identifies the exact dataset subset and processing unit; it does not convert this research cohort into an external or clinical validation set.
+
 \subsection{Primary 20-Fold LOSO Protocol}
 The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; one participant from the remaining set is reserved for validation; and all other participants form the training set. Window extraction is performed within each participant record, but all fitted operations remain fold isolated: normalization statistics, quality-feature standardization, model parameters, early-stopping decisions, and checkpoint selection are computed without the held-out participant. The selected checkpoint is evaluated once on all windows from participant $k$, after which window-level predictions are aggregated to participant-level MAE, RMSE, correlation, and bias. The 20 resulting participant scores are the statistical units for confidence intervals and paired tests.
 
@@ -677,6 +682,8 @@ All compared models receive the same windowed inputs and participant-wise split.
 \small
 \begin{tabular}{p{0.33\columnwidth}p{0.55\columnwidth}}
 \toprule
+Dataset & Multi-site PPG, ECG-aligned windowed subset\\
+Analysis cohort & 20 participants; four wearable sites per participant\\
 Primary claim & Complete 20-participant LOSO\\
 Statistical unit & Held-out participant\\
 Secondary comparison & Five subject-wise folds\\
