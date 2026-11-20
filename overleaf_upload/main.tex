@@ -819,8 +819,8 @@ The quality gate is intended to redistribute reliance among sites, not to provid
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig12_site_weights}\\[0.3em]
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig13_weight_distributions}
+\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig12_site_weights}\\[0.2em]
+\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig13_weight_distributions}
 \caption{Learned site-weight behaviour. Top: mean contribution by site. Bottom: window-level weight distributions. Nonzero variation across branches is necessary for an adaptive gate, but the weights remain model-internal quantities.}
 \label{fig:weight-results}
 \end{figure}
@@ -829,8 +829,8 @@ The mean-weight panel shows a clear preference structure, while the distribution
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig14_motion_gate}\\[0.3em]
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig16_motion_bins}
+\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig14_motion_gate}\\[0.2em]
+\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig16_motion_bins}
 \caption{Motion-conditioned gate analysis. Top: window-level gate weight versus motion. Bottom: summaries across motion quintiles. The panels complement the correlation matrix in Fig.~\ref{fig:dynamic} by exposing nonlinear and site-specific responses.}
 \label{fig:motion-results}
 \end{figure}
@@ -840,7 +840,7 @@ The motion analysis adds an important qualification. Window-level scatter is bro
 \subsection{Stability, Ablation, and Surrogate Explanations}
 The complete LOSO result and the five-fold ablation answer different questions. Fold stability assesses whether the primary ranking is dominated by a few participants; the matched ablation asks which components remain useful under a controlled but smaller budget. Figure~\ref{fig:stability-ablation} shows why the no-accelerometer result must be reported rather than hidden: auxiliary sensing is not automatically beneficial. The secondary result supports component-level diagnosis but is too small to replace the 20-participant primary analysis.
 
-\begin{figure}[H]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig17_fold_stability}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig18_ablation}
@@ -860,7 +860,7 @@ For prospective use, the model should return a prediction together with its unce
 
 SHAP and LIME are applied only to a surrogate of the gate-level summary. Figure~\ref{fig:surrogate-results} shows that both methods emphasize motion- and weight-related features, but their scales and signs are not directly interchangeable. Agreement can support a behavioural interpretation of the gate; disagreement is retained as uncertainty. Neither method identifies a biological mechanism or converts association into causation.
 
-\begin{figure}[H]
+\begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig19_shap_gate_surrogate}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig20_lime_gate_surrogate}
@@ -875,7 +875,7 @@ The diagnostics are mutually constraining. The primary MAE result establishes th
 
 No single plot is treated as decisive. For example, a favourable correlation cannot compensate for poor agreement, and a visually plausible gate cannot compensate for weak held-out performance. Conversely, the absence of perfect calibration does not erase a participant-level accuracy advantage; it limits how confidently the model can decide when to abstain. Table~\ref{tab:results-evidence} records these evidence boundaries explicitly so that descriptive, inferential, and mechanistic claims are not mixed.
 
-\begin{table}[H]
+\begin{table}[!t]
 \centering
 \caption{Evidence boundaries for the Results section. Each statement is restricted to the experiment that generated the cited artifact.}
 \label{tab:results-evidence}
@@ -895,7 +895,7 @@ Components and surrogate explanations (Table~\ref{tab:secondary}; Figs.~\ref{fig
 \end{tabularx}
 \end{table}
 
-\clearpage
+\FloatBarrier
 \section{Discussion}
 The principal finding is methodological as well as numerical. Under a complete 20-participant LOSO protocol, SiteMamba achieves the lowest mean MAE among the evaluated sequence baselines. The paired analysis supports an advantage over CNN, LSTM, and Transformer, whereas the evidence relative to Mamba-2 is mixed across tests. This distinction matters: the results justify describing SiteMamba as the best-performing model in the present primary experiment, but they do not justify claiming universal superiority over every state-space implementation.
 
