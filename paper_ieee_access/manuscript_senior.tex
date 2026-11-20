@@ -1,5 +1,5 @@
 \documentclass[journal]{IEEEtran}
-\usepackage{amsmath,amssymb,booktabs,graphicx,url,xcolor,multirow}
+\usepackage{amsmath,amssymb,booktabs,graphicx,url,xcolor,multirow,tabularx,makecell}
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \graphicspath{{../outputs/paper_figures/}}
@@ -43,6 +43,29 @@ Auxiliary inertial measurements can help identify motion corruption, but they ca
 
 \subsection{Evaluation Under Participant Shift}
 For wearable and physiological data, the participant—not the window—should be the unit of generalization. We therefore report the complete LOSO result first, aggregate metrics at participant level, and use paired tests across held-out participants. The smaller SOTA study is clearly labelled secondary because it uses five folds for computational control.
+
+\subsection{Positioning of the Present Study}
+The literature can be separated into four methodological questions: how the physiological waveform is represented, how long-range temporal information is modelled, how corrupted or heterogeneous channels are fused, and how participant shift is evaluated. Existing studies usually address only a subset of these questions. SiteMamba is designed to expose all four decisions in one reproducible pipeline. Table~\ref{tab:related} summarizes this positioning.
+
+\begin{table*}[t]
+\caption{Positioning SiteMamba relative to representative physiological and sequence-modeling approaches.}
+\label{tab:related}
+\centering
+\small
+\begin{tabularx}{\textwidth}{l l l l l X}
+\toprule
+\textbf{Family} & \textbf{Representative work} & \textbf{Temporal unit} & \textbf{Fusion} & \textbf{Split emphasis} & \textbf{Role here}\\
+\midrule
+Classical rPPG & Chrominance/POS \cite{dehaan2013,wang2017algorithmic} & Hand-crafted projection & Implicit quality & Dataset dependent & Motivates explicit quality-aware fusion\\
+Deep physiological measurement & DeepPhys \cite{chen2018deepphys} & CNN + attention & Motion-sensitive attention & Not the primary focus & Precedent for quality-sensitive features\\
+Recurrent model & LSTM \cite{hochreiter1997lstm} & Recurrent state & Concatenation baseline & Same split here & Sequential-memory baseline\\
+Convolutional model & TCN/CNN \cite{bai2018tcn} & Local temporal filters & Concatenation baseline & Same split here & Local-pattern baseline\\
+Global attention & Transformer \cite{vaswani2017attention} & Self-attention & Pairwise interaction & Same split here & Global-interaction baseline\\
+Selective state space & Mamba/Mamba-2 \cite{gu2024mamba,dao2024ssm} & Input-dependent recurrence & Backbone-level & Same split here & Temporal backbone family\\
+Proposed model & SiteMamba & Selective state space & Site embedding + quality gate & \textbf{Complete 20-fold LOSO} & Jointly tests temporal memory, site shift, and quality modulation\\
+\bottomrule
+\end{tabularx}
+\end{table*}
 
 \section{Method}
 \subsection{Problem Formulation}
