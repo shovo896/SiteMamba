@@ -801,13 +801,13 @@ Correlation is insufficient for agreement because a biased estimator can still t
 
 The Bland--Altman panel places most differences near the central band but also reveals asymmetric extreme errors. The residual sequence confirms that the error distribution is sharply concentrated with a sparse tail rather than uniformly diffuse. Consequently, one summary standard deviation is not an adequate description of reliability. The agreement analysis is used here as a diagnostic of the prediction process; it is not presented as interchangeability with a clinical reference instrument.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig10_uncertainty_calibration}\hfill
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig11_error_coverage}
-\caption{Uncertainty diagnostics. Left: predicted uncertainty against observed MAE. Right: error--coverage curve after ranking predictions by uncertainty. These results characterize the present test cohort and are not clinical risk guarantees.}
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig10_uncertainty_calibration}\\[0.3em]
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig11_error_coverage}
+\caption{Uncertainty diagnostics. Top: predicted uncertainty against observed MAE. Bottom: error--coverage curve after ranking predictions by uncertainty. These results characterize the present test cohort and are not clinical risk guarantees.}
 \label{fig:uncertainty-results}
-\end{figure*}
+\end{figure}
 
 The calibration curve shows that bins assigned greater uncertainty generally exhibit greater observed error, which is the minimum behaviour required for selective prediction. The coverage analysis asks a stricter question: whether discarding low-confidence windows improves the retained set. The observed ordering supports uncertainty as a useful ranking variable in this cohort, but the absolute calibration may change under a different device or population. For that reason, the manuscript reports both calibration and coverage instead of converting uncertainty into a universal threshold.
 
