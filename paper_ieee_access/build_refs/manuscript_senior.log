@@ -1,0 +1,570 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2026.11.16)  20 NOV 2026 09:09
+entering extended mode
+ restricted \write18 enabled.
+ %&-line parsing enabled.
+**./manuscript_senior.tex
+(manuscript_senior.tex
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-09-09>
+(IEEEtran.cls
+Document Class: IEEEtran 2015/08/26 V1.8b by Michael Shell
+-- See the "IEEEtran_HOWTO" manual for usage information.
+-- http://www.michaelshell.org/tex/ieeetran/
+\@IEEEtrantmpdimenA=\dimen150
+\@IEEEtrantmpdimenB=\dimen151
+\@IEEEtrantmpdimenC=\dimen152
+\@IEEEtrantmpcountA=\count276
+\@IEEEtrantmpcountB=\count277
+\@IEEEtrantmpcountC=\count278
+\@IEEEtrantmptoksA=\toks17
+LaTeX Font Info:    Trying to load font information for OT1+ptm on input line 5
+03.
+(F:\MiKTeX\Install\tex/latex/psnfss\ot1ptm.fd
+File: ot1ptm.fd 2001/06/04 font definitions for OT1/ptm.
+)
+-- Using 8.5in x 11in (letter) paper.
+-- Using PDF output.
+\@IEEEnormalsizeunitybaselineskip=\dimen153
+-- This is a 10 point document.
+LaTeX Encoding Info:    Redeclaring text command \textunderscore (encoding ?) o
+n input line 937.
+\CLASSINFOnormalsizebaselineskip=\dimen154
+\CLASSINFOnormalsizeunitybaselineskip=\dimen155
+\IEEEnormaljot=\dimen156
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <5> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <7> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <8> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <9> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <10> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <11> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <12> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <17> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <20> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+LaTeX Font Info:    Font shape `OT1/ptm/bx/n' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/n' tried instead on input line 1090.
+LaTeX Font Info:    Font shape `OT1/ptm/bx/it' in size <24> not available
+(Font)              Font shape `OT1/ptm/b/it' tried instead on input line 1090.
+
+\IEEEquantizedlength=\dimen157
+\IEEEquantizedlengthdiff=\dimen158
+\IEEEquantizedtextheightdiff=\dimen159
+\IEEEilabelindentA=\dimen160
+\IEEEilabelindentB=\dimen161
+\IEEEilabelindent=\dimen162
+\IEEEelabelindent=\dimen163
+\IEEEdlabelindent=\dimen164
+\IEEElabelindent=\dimen165
+\IEEEiednormlabelsep=\dimen166
+\IEEEiedmathlabelsep=\dimen167
+\IEEEiedtopsep=\skip49
+\c@section=\count279
+\c@subsection=\count280
+\c@subsubsection=\count281
+\c@paragraph=\count282
+\c@IEEEsubequation=\count283
+\abovecaptionskip=\skip50
+\belowcaptionskip=\skip51
+\c@figure=\count284
+\c@table=\count285
+\@IEEEeqnnumcols=\count286
+\@IEEEeqncolcnt=\count287
+\@IEEEsubeqnnumrollback=\count288
+\@IEEEquantizeheightA=\dimen168
+\@IEEEquantizeheightB=\dimen169
+\@IEEEquantizeheightC=\dimen170
+\@IEEEquantizeprevdepth=\dimen171
+\@IEEEquantizemultiple=\count289
+\@IEEEquantizeboxA=\box53
+\@IEEEtmpitemindent=\dimen172
+\IEEEPARstartletwidth=\dimen173
+\c@IEEEbiography=\count290
+\@IEEEtranrubishbin=\box54
+) (F:\MiKTeX\Install\tex/latex/amsmath\amsmath.sty
+Package: amsmath 2026-08-26 v2.18e AMS math features
+\@mathmargin=\skip52
+
+For additional information on amsmath, use the `?' option.
+(F:\MiKTeX\Install\tex/latex/amsmath\amstext.sty
+Package: amstext 2026/06/26 v2.01 AMS text
+
+(F:\MiKTeX\Install\tex/latex/amsmath\amsgen.sty
+File: amsgen.sty 1999/11/30 v2.0 generic functions
+\@emptytoks=\toks18
+\ex@=\dimen174
+))
+(F:\MiKTeX\Install\tex/latex/amsmath\amsbsy.sty
+Package: amsbsy 1999/11/29 v1.2d Bold Symbols
+\pmbraise@=\dimen175
+)
+(F:\MiKTeX\Install\tex/latex/amsmath\amsopn.sty
+Package: amsopn 2022/04/08 v2.04 operator names
+)
+\inf@bad=\count291
+LaTeX Info: Redefining \frac on input line 233.
+\uproot@=\count292
+\leftroot@=\count293
+LaTeX Info: Redefining \overline on input line 370.
+LaTeX Info: Redefining \colon on input line 381.
+\classnum@=\count294
+\DOTSCASE@=\count295
+LaTeX Info: Redefining \ldots on input line 467.
+LaTeX Info: Redefining \dots on input line 470.
+LaTeX Info: Redefining \cdots on input line 591.
+\Mathstrutbox@=\box55
+\strutbox@=\box56
+LaTeX Info: Redefining \big on input line 693.
+LaTeX Info: Redefining \Big on input line 694.
+LaTeX Info: Redefining \bigg on input line 695.
+LaTeX Info: Redefining \Bigg on input line 696.
+\big@size=\dimen176
+LaTeX Font Info:    Redeclaring font encoding OML on input line 714.
+LaTeX Font Info:    Redeclaring font encoding OMS on input line 715.
+\macc@depth=\count296
+LaTeX Info: Redefining \bmod on input line 876.
+LaTeX Info: Redefining \pmod on input line 881.
+LaTeX Info: Redefining \smash on input line 911.
+LaTeX Info: Redefining \relbar on input line 941.
+LaTeX Info: Redefining \Relbar on input line 942.
+\c@MaxMatrixCols=\count297
+\dotsspace@=\muskip17
+\c@parentequation=\count298
+\dspbrk@lvl=\count299
+\tag@help=\toks19
+\row@=\count300
+\column@=\count301
+\maxfields@=\count302
+\andhelp@=\toks20
+\eqnshift@=\dimen177
+\alignsep@=\dimen178
+\tagshift@=\dimen179
+\tagwidth@=\dimen180
+\totwidth@=\dimen181
+\lineht@=\dimen182
+\@envbody=\toks21
+\multlinegap=\skip53
+\multlinetaggap=\skip54
+\mathdisplay@stack=\toks22
+LaTeX Info: Redefining \[ on input line 2937.
+LaTeX Info: Redefining \] on input line 2938.
+)
+(F:\MiKTeX\Install\tex/latex/amsfonts\amssymb.sty
+Package: amssymb 2013/01/14 v3.01 AMS font symbols
+
+(F:\MiKTeX\Install\tex/latex/amsfonts\amsfonts.sty
+Package: amsfonts 2013/01/14 v3.01 Basic AMSFonts support
+\symAMSa=\mathgroup4
+\symAMSb=\mathgroup5
+LaTeX Font Info:    Redeclaring math symbol \hbar on input line 98.
+LaTeX Font Info:    Overwriting math alphabet `\mathfrak' in version `bold'
+(Font)                  U/euf/m/n --> U/euf/b/n on input line 106.
+))
+(F:\MiKTeX\Install\tex/latex/booktabs\booktabs.sty
+Package: booktabs 2020/01/12 v1.61803398 Publication quality tables
+\heavyrulewidth=\dimen183
+\lightrulewidth=\dimen184
+\cmidrulewidth=\dimen185
+\belowrulesep=\dimen186
+\belowbottomsep=\dimen187
+\aboverulesep=\dimen188
+\abovetopsep=\dimen189
+\cmidrulesep=\dimen190
+\cmidrulekern=\dimen191
+\defaultaddspace=\dimen192
+\@cmidla=\count303
+\@cmidlb=\count304
+\@aboverulesep=\dimen193
+\@belowrulesep=\dimen194
+\@thisruleclass=\count305
+\@lastruleclass=\count306
+\@thisrulewidth=\dimen195
+)
+(F:\MiKTeX\Install\tex/latex/graphics\graphicx.sty
+Package: graphicx 2026-06-26 v1.2e Enhanced LaTeX Graphics (DPC,SPQR)
+
+(F:\MiKTeX\Install\tex/latex/graphics\keyval.sty
+Package: keyval 2026-06-01 v1.15 key=value parser (DPC)
+\KV@toks@=\toks23
+)
+(F:\MiKTeX\Install\tex/latex/graphics\graphics.sty
+Package: graphics 2026-05-17 v1.4h Standard LaTeX Graphics (DPC,SPQR)
+
+(F:\MiKTeX\Install\tex/latex/graphics\trig.sty
+Package: trig 2023/12/02 v1.11 sin cos tan (DPC)
+)
+(F:\MiKTeX\Install\tex/latex/graphics-cfg\graphics.cfg
+File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
+)
+Package graphics Info: Driver file: pdftex.def on input line 106.
+
+(F:\MiKTeX\Install\tex/latex/graphics-def\pdftex.def
+File: pdftex.def 2025/09/29 v1.2d Graphics/color driver for pdftex
+))
+\Gin@req@height=\dimen196
+\Gin@req@width=\dimen197
+)
+(F:\MiKTeX\Install\tex/latex/url\url.sty
+\Urlmuskip=\muskip18
+Package: url 2013/09/16  ver 3.4  Verb mode for urls, etc.
+)
+(F:\MiKTeX\Install\tex/latex/xcolor\xcolor.sty
+Package: xcolor 2024/09/29 v3.02 LaTeX color extensions (UK)
+
+(F:\MiKTeX\Install\tex/latex/graphics-cfg\color.cfg
+File: color.cfg 2016/01/02 v1.6 sample color configuration
+)
+Package xcolor Info: Driver file: pdftex.def on input line 274.
+
+(F:\MiKTeX\Install\tex/latex/graphics\mathcolor.ltx)
+Package xcolor Info: Model `cmy' substituted by `cmy0' on input line 1349.
+Package xcolor Info: Model `hsb' substituted by `rgb' on input line 1353.
+Package xcolor Info: Model `RGB' extended on input line 1365.
+Package xcolor Info: Model `HTML' substituted by `rgb' on input line 1367.
+Package xcolor Info: Model `Hsb' substituted by `hsb' on input line 1368.
+Package xcolor Info: Model `tHsb' substituted by `hsb' on input line 1369.
+Package xcolor Info: Model `HSB' substituted by `hsb' on input line 1370.
+Package xcolor Info: Model `Gray' substituted by `gray' on input line 1371.
+Package xcolor Info: Model `wave' substituted by `hsb' on input line 1372.
+)
+(F:\MiKTeX\Install\tex/latex/multirow\multirow.sty
+Package: multirow 2024/11/12 v2.9 Span multiple rows of a table
+\multirow@colwidth=\skip55
+\multirow@cntb=\count307
+\multirow@dima=\skip56
+\bigstrutjot=\dimen198
+)
+(F:\MiKTeX\Install\tex/latex/algorithms\algorithm.sty
+Package: algorithm 2009/08/24 v0.1 Document Style `algorithm' - floating enviro
+nment
+
+(F:\MiKTeX\Install\tex/latex/float\float.sty
+Package: float 2001/11/08 v1.3d Float enhancements (AL)
+\c@float@type=\count308
+\float@exts=\toks24
+\float@box=\box57
+\@float@everytoks=\toks25
+\@floatcapt=\box58
+)
+(F:\MiKTeX\Install\tex/latex/base\ifthen.sty
+Package: ifthen 2026-06-01 v1.1e Standard LaTeX ifthen package (DPC)
+)
+\@float@every@algorithm=\toks26
+\c@algorithm=\count309
+)
+(F:\MiKTeX\Install\tex/latex/algorithms\algorithmic.sty
+Package: algorithmic 2009/08/24 v0.1 Document Style `algorithmic'
+\c@ALC@unique=\count310
+\c@ALC@line=\count311
+\c@ALC@rem=\count312
+\c@ALC@depth=\count313
+\ALC@tlm=\skip57
+\algorithmicindent=\skip58
+)
+(F:\MiKTeX\Install\tex/latex/l3kernel\l3backend-pdftex.def
+File: l3backend-pdftex.def 2026-09-09 L3 backend support: PDF output (pdfTeX)
+\l__color_backend_stack_int=\count314
+)
+(E:\SiteMamba\paper_ieee_access\build_refs\manuscript_senior.aux)
+\openout1 = `manuscript_senior.aux'.
+
+LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for OMS/cmsy/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for OT1/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for T1/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for TS1/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for OMX/cmex/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+LaTeX Font Info:    Checking defaults for U/cmr/m/n on input line 13.
+LaTeX Font Info:    ... okay on input line 13.
+
+-- Lines per column: 58 (exact).
+(F:\MiKTeX\Install\tex/context/base/mkii\supp-pdf.mkii
+[Loading MPS to PDF converter (version 2006.09.02).]
+\scratchcounter=\count315
+\scratchdimen=\dimen199
+\scratchbox=\box59
+\nofMPsegments=\count316
+\nofMParguments=\count317
+\everyMPshowfont=\toks27
+\MPscratchCnt=\count318
+\MPscratchDim=\dimen256
+\MPnumerator=\count319
+\makeMPintoPDFobject=\count320
+\everyMPtoPDFconversion=\toks28
+) (F:\MiKTeX\Install\tex/latex/epstopdf-pkg\epstopdf-base.sty
+Package: epstopdf-base 2020-01-24 v2.11 Base part for package epstopdf
+Package epstopdf-base Info: Redefining graphics rule for `.eps' on input line 4
+85.
+
+(F:\MiKTeX\Install\tex/latex/00miktex\epstopdf-sys.cfg
+File: epstopdf-sys.cfg 2021/03/18 v2.0 Configuration of epstopdf for MiKTeX
+))
+Underfull \hbox (badness 10000) in paragraph at lines 20--22
+[]\OT1/ptm/b/it/9 Index Terms\OT1/ptm/b/n/9 ---physiological sig-nal es-ti-ma-t
+ion, re-mote
+ []
+
+
+Underfull \hbox (badness 2150) in paragraph at lines 20--22
+\OT1/ptm/b/n/9 pho-to-plethys-mog-ra-phy, state-space mod-el, Mam-ba, subject-
+ []
+
+
+
+LaTeX Font Info:    Trying to load font information for U+msa on input line 49.
+
+(F:\MiKTeX\Install\tex/latex/amsfonts\umsa.fd
+File: umsa.fd 2013/01/14 v3.01 AMS symbols A
+)
+LaTeX Font Info:    Trying to load font information for U+msb on input line 49.
+
+
+(F:\MiKTeX\Install\tex/latex/amsfonts\umsb.fd
+File: umsb.fd 2013/01/14 v3.01 AMS symbols B
+)
+
+[1{F:/MiKTeX/Data/fonts/map/pdftex/pdftex.map}{F:/MiKTeX/Install/fonts/enc/dvip
+s/base/8r.enc}
+
+
+]
+
+<../outputs/paper_figures/fig01_mae_ci.pdf, id=9, 498.85272pt x 318.21794pt>
+File: ../outputs/paper_figures/fig01_mae_ci.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig01_mae_ci.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig01_mae_ci.pdf  used on inp
+ut line 120.
+(pdftex.def)             Requested size: 252.0pt x 160.74976pt.
+
+
+[2]
+<../outputs/paper_figures/fig15_gate_motion_corr.pdf, id=22, 373.41328pt x 317.
+72446pt>
+File: ../outputs/paper_figures/fig15_gate_motion_corr.pdf Graphic file (type pd
+f)
+<use ../outputs/paper_figures/fig15_gate_motion_corr.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig15_gate_motion_corr.pdf  u
+sed on input line 153.
+(pdftex.def)             Requested size: 252.0pt x 214.4208pt.
+
+
+<../outputs/paper_figures/fig02_rmse.pdf, id=23, 498.85272pt x 318.21794pt>
+File: ../outputs/paper_figures/fig02_rmse.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig02_rmse.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig02_rmse.pdf  used on input
+ line 205.
+(pdftex.def)             Requested size: 402.47937pt x 256.74513pt.
+<../outputs/paper_figures/fig03_pearson.pdf, id=24, 498.84203pt x 318.56987pt>
+File: ../outputs/paper_figures/fig03_pearson.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig03_pearson.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig03_pearson.pdf  used on in
+put line 206.
+(pdftex.def)             Requested size: 402.47937pt x 257.04369pt.
+<../outputs/paper_figures/fig04_fold_heatmap.pdf, id=25, 653.25832pt x 340.0391
+5pt>
+File: ../outputs/paper_figures/fig04_fold_heatmap.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig04_fold_heatmap.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig04_fold_heatmap.pdf  used 
+on input line 207.
+(pdftex.def)             Requested size: 402.47937pt x 209.49901pt.
+<../outputs/paper_figures/fig05_participant_profiles.pdf, id=26, 788.10837pt x 
+318.21794pt>
+File: ../outputs/paper_figures/fig05_participant_profiles.pdf Graphic file (typ
+e pdf)
+<use ../outputs/paper_figures/fig05_participant_profiles.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig05_participant_profiles.pd
+f  used on input line 208.
+(pdftex.def)             Requested size: 402.47937pt x 162.51234pt.
+<../outputs/paper_figures/fig06_error_cdf.pdf, id=27, 499.2972pt x 318.21794pt>
+
+File: ../outputs/paper_figures/fig06_error_cdf.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig06_error_cdf.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig06_error_cdf.pdf  used on 
+input line 209.
+(pdftex.def)             Requested size: 402.47937pt x 256.51692pt.
+<../outputs/paper_figures/fig07_true_pred.pdf, id=28, 390.32352pt x 354.35294pt
+>
+File: ../outputs/paper_figures/fig07_true_pred.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig07_true_pred.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig07_true_pred.pdf  used on 
+input line 210.
+(pdftex.def)             Requested size: 402.47937pt x 365.39311pt.
+<../outputs/paper_figures/fig08_bland_altman.pdf, id=29, 426.70944pt x 318.2179
+4pt>
+File: ../outputs/paper_figures/fig08_bland_altman.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig08_bland_altman.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig08_bland_altman.pdf  used 
+on input line 211.
+(pdftex.def)             Requested size: 402.47937pt x 300.15913pt.
+<../outputs/paper_figures/fig09_residuals.pdf, id=30, 498.56883pt x 282.08295pt
+>
+File: ../outputs/paper_figures/fig09_residuals.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig09_residuals.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig09_residuals.pdf  used on 
+input line 212.
+(pdftex.def)             Requested size: 402.47937pt x 227.71547pt.
+<../outputs/paper_figures/fig10_uncertainty_calibration.pdf, id=31, 426.68472pt
+ x 318.21794pt>
+File: ../outputs/paper_figures/fig10_uncertainty_calibration.pdf Graphic file (
+type pdf)
+<use ../outputs/paper_figures/fig10_uncertainty_calibration.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig10_uncertainty_calibration
+.pdf  used on input line 213.
+(pdftex.def)             Requested size: 402.47937pt x 300.18341pt.
+<../outputs/paper_figures/fig11_error_coverage.pdf, id=32, 426.88696pt x 282.25
+786pt>
+File: ../outputs/paper_figures/fig11_error_coverage.pdf Graphic file (type pdf)
+
+<use ../outputs/paper_figures/fig11_error_coverage.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig11_error_coverage.pdf  use
+d on input line 214.
+(pdftex.def)             Requested size: 402.47937pt x 266.12349pt.
+<../outputs/paper_figures/fig12_site_weights.pdf, id=33, 426.88696pt x 282.3106
+5pt>
+File: ../outputs/paper_figures/fig12_site_weights.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig12_site_weights.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig12_site_weights.pdf  used 
+on input line 215.
+(pdftex.def)             Requested size: 402.47937pt x 266.17326pt.
+<../outputs/paper_figures/fig13_weight_distributions.pdf, id=34, 571.42696pt x 
+282.31065pt>
+File: ../outputs/paper_figures/fig13_weight_distributions.pdf Graphic file (typ
+e pdf)
+<use ../outputs/paper_figures/fig13_weight_distributions.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig13_weight_distributions.pd
+f  used on input line 216.
+(pdftex.def)             Requested size: 402.47937pt x 198.8481pt.
+<../outputs/paper_figures/fig14_motion_gate.pdf, id=35, 426.88696pt x 318.35814
+pt>
+File: ../outputs/paper_figures/fig14_motion_gate.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig14_motion_gate.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig14_motion_gate.pdf  used o
+n input line 217.
+(pdftex.def)             Requested size: 402.47937pt x 300.16023pt.
+<../outputs/paper_figures/fig16_motion_bins.pdf, id=36, 426.73705pt x 282.08295
+pt>
+File: ../outputs/paper_figures/fig16_motion_bins.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig16_motion_bins.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig16_motion_bins.pdf  used o
+n input line 218.
+(pdftex.def)             Requested size: 402.47937pt x 266.05757pt.
+<../outputs/paper_figures/fig17_fold_stability.pdf, id=37, 571.4386pt x 317.966
+14pt>
+File: ../outputs/paper_figures/fig17_fold_stability.pdf Graphic file (type pdf)
+
+<use ../outputs/paper_figures/fig17_fold_stability.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig17_fold_stability.pdf  use
+d on input line 219.
+(pdftex.def)             Requested size: 402.47937pt x 223.96239pt.
+<../outputs/paper_figures/fig18_ablation.pdf, id=38, 497.976pt x 282.08295pt>
+File: ../outputs/paper_figures/fig18_ablation.pdf Graphic file (type pdf)
+<use ../outputs/paper_figures/fig18_ablation.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig18_ablation.pdf  used on i
+nput line 220.
+(pdftex.def)             Requested size: 402.47937pt x 227.98663pt.
+<../outputs/paper_figures/fig19_shap_gate_surrogate.pdf, id=39, 498.61119pt x 3
+18.21794pt>
+File: ../outputs/paper_figures/fig19_shap_gate_surrogate.pdf Graphic file (type
+ pdf)
+<use ../outputs/paper_figures/fig19_shap_gate_surrogate.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig19_shap_gate_surrogate.pdf
+  used on input line 221.
+(pdftex.def)             Requested size: 402.47937pt x 256.87138pt.
+<../outputs/paper_figures/fig20_lime_gate_surrogate.pdf, id=40, 571.9558pt x 31
+8.21794pt>
+File: ../outputs/paper_figures/fig20_lime_gate_surrogate.pdf Graphic file (type
+ pdf)
+<use ../outputs/paper_figures/fig20_lime_gate_surrogate.pdf>
+Package pdftex.def Info: ../outputs/paper_figures/fig20_lime_gate_surrogate.pdf
+  used on input line 222.
+(pdftex.def)             Requested size: 402.47937pt x 223.93094pt.
+(E:\SiteMamba\paper_ieee_access\build_refs\manuscript_senior.bbl
+
+[3 <../outputs/paper_figures/fig01_mae_ci.pdf> <../outputs/paper_figures/fig15_
+gate_motion_corr.pdf>] [4 <../outputs/paper_figures/fig02_rmse.pdf> <../outputs
+/paper_figures/fig03_pearson.pdf>]
+
+)
+
+[5] [6 <../outputs/paper_figures/fig04_fold_heatmap.pdf> <../outputs/paper_figu
+res/fig05_participant_profiles.pdf>] [7 <../outputs/paper_figures/fig06_error_c
+df.pdf> <../outputs/paper_figures/fig07_true_pred.pdf>] [8 <../outputs/paper_fi
+gures/fig08_bland_altman.pdf> <../outputs/paper_figures/fig09_residuals.pdf>]
+[9 <../outputs/paper_figures/fig10_uncertainty_calibration.pdf> <../outputs/pap
+er_figures/fig11_error_coverage.pdf>] [10 <../outputs/paper_figures/fig12_site_
+weights.pdf> <../outputs/paper_figures/fig13_weight_distributions.pdf>]
+[11 <../outputs/paper_figures/fig14_motion_gate.pdf> <../outputs/paper_figures/
+fig16_motion_bins.pdf>] [12 <../outputs/paper_figures/fig17_fold_stability.pdf>
+ <../outputs/paper_figures/fig18_ablation.pdf>] [13 <../outputs/paper_figures/f
+ig19_shap_gate_surrogate.pdf> <../outputs/paper_figures/fig20_lime_gate_surroga
+te.pdf>] (E:\SiteMamba\paper_ieee_access\build_refs\manuscript_senior.aux)
+ ***********
+LaTeX2e <2026-11-01>
+L3 programming layer <2026-09-09>
+ ***********
+ ) 
+Here is how much of TeX's memory you used:
+ 4710 strings out of 469231
+ 79376 string characters out of 5456071
+ 508486 words of memory out of 5000000
+ 33854 multiletter control sequences out of 15000+600000
+ 672088 words of font info for 118 fonts, out of 8000000 for 9000
+ 14 hyphenation exceptions out of 8191
+ 57i,8n,65p,1303b,416s stack positions out of 10000i,1000n,20000p,200000b,200000s
+<F:/MiKTeX/Install/fonts/type1/public/amsfonts/cm/cmex10.pfb><F:/MiKTeX/Insta
+ll/fonts/type1/public/amsfonts/cm/cmmi10.pfb><F:/MiKTeX/Install/fonts/type1/pub
+lic/amsfonts/cm/cmmi7.pfb><F:/MiKTeX/Install/fonts/type1/public/amsfonts/cm/cmm
+i8.pfb><F:/MiKTeX/Install/fonts/type1/public/amsfonts/cm/cmr10.pfb><F:/MiKTeX/I
+nstall/fonts/type1/public/amsfonts/cm/cmr7.pfb><F:/MiKTeX/Install/fonts/type1/p
+ublic/amsfonts/cm/cmsy10.pfb><F:/MiKTeX/Install/fonts/type1/public/amsfonts/cm/
+cmsy7.pfb><F:/MiKTeX/Install/fonts/type1/public/amsfonts/symbols/msbm10.pfb><F:
+/MiKTeX/Install/fonts/type1/urw/times/utmb8a.pfb><F:/MiKTeX/Install/fonts/type1
+/urw/times/utmbi8a.pfb><F:/MiKTeX/Install/fonts/type1/urw/times/utmr8a.pfb><F:/
+MiKTeX/Install/fonts/type1/urw/times/utmri8a.pfb>
+Output written on E:\SiteMamba\paper_ieee_access\build_refs\manuscript_senior.p
+df (13 pages, 931023 bytes).
+PDF statistics:
+ 968 PDF objects out of 1000 (max. 8388607)
+ 0 named destinations out of 1000 (max. 500000)
+ 101 words of extra memory for PDF output out of 10000 (max. 10000000)
+

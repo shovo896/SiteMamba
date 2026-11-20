@@ -1,5 +1,7 @@
 \documentclass[journal]{IEEEtran}
 \usepackage{amsmath,amssymb,booktabs,graphicx,url,xcolor,multirow}
+\usepackage{algorithm}
+\usepackage{algorithmic}
 \graphicspath{{../outputs/paper_figures/}}
 
 \title{SiteMamba: Quality-Aware Multi-Site State-Space Modeling for Subject-Independent Physiological Signal Estimation}
@@ -163,6 +165,40 @@ The SOTA comparison uses five folds rather than the complete 20-fold design, and
 We presented SiteMamba, a quality-aware multi-site state-space model for subject-independent physiological signal estimation. The complete 20-participant LOSO experiment is the primary evidence: SiteMamba achieves the lowest participant-level MAE among the evaluated sequence baselines, with uncertainty and paired participant tests reported transparently. A secondary five-fold study shows that cross-attention is a strong alternative and that modality quality matters. Together, the results support SiteMamba as a competitive and interpretable approach without overstating the evidence from the smaller comparison.
 
 \appendices
+\section{Reproducible Algorithms}
+Only the two algorithms that define the experimental contribution are included; implementation details are provided in the accompanying code.
+\begin{algorithm}[t]
+\caption{Leakage-Safe Participant-Wise LOSO Evaluation}
+\label{alg:loso}
+\begin{algorithmic}[1]
+\REQUIRE Participant set $\mathcal P$, windows $\mathcal D_p$, model family $f_\theta$
+\FOR{each participant $k\in\mathcal P$}
+    \STATE Set $\mathcal D_{\mathrm{test}}\leftarrow\mathcal D_k$ and exclude $k$ from all fitting operations.
+    \STATE Select validation participant $v\in\mathcal P\setminus\{k\}$; use the remaining participants for training.
+    \STATE Fit normalization and quality statistics on training participants only.
+    \STATE Train $f_\theta$; select the checkpoint with lowest validation MAE.
+    \STATE Predict every window of $\mathcal D_k$ without updating $\theta$.
+    \STATE Aggregate predictions to participant-level MAE, RMSE, correlation, and bias.
+\ENDFOR
+\STATE Return the 20 participant-level result vectors and paired comparisons.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Dynamic Quality-Gate and Explanation Analysis}
+\label{alg:dynamic}
+\begin{algorithmic}[1]
+\REQUIRE Trained SiteMamba model, held-out windows, motion descriptors
+\FOR{each held-out window}
+    \STATE Compute site/modality gate weights $g$ and the model prediction.
+    \STATE Store $(g,\mathrm{motion},\mathrm{error},\mathrm{site})$ without changing model parameters.
+\ENDFOR
+\STATE Bin windows by motion level and summarize gate means and correlations.
+\STATE Fit SHAP/LIME surrogate explanations to the gate-level feature summary.
+\STATE Export motion, calibration, residual, SHAP, and LIME diagnostic figures.
+\end{algorithmic}
+\end{algorithm}
+
 \section{Extended Analysis Figures}
 The following figures are included as an extended diagnostic record from the executed pipeline.
 \newcommand{\extfig}[3]{\begin{figure*}[p]\centering\includegraphics[width=.78\textwidth]{#1}\caption{#2}\label{#3}\end{figure*}}
@@ -185,6 +221,7 @@ The following figures are included as an extended diagnostic record from the exe
 \extfig{fig19_shap_gate_surrogate}{SHAP gate-surrogate explanation.}{fig:shap}
 \extfig{fig20_lime_gate_surrogate}{LIME gate-surrogate explanation.}{fig:lime}
 
+\nocite{*}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
