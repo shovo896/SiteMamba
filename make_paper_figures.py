@@ -45,7 +45,7 @@ fig, ax = plt.subplots(figsize=(7,4.5)); ax.errorbar(s.participant_mean_MAE, s.m
 q = metrics.groupby('model').RMSE.agg(['mean','std']).sort_values('mean')
 fig, ax = plt.subplots(figsize=(7,4.5)); ax.barh(q.index,q['mean'],xerr=q['std'],color='#3977b7'); ax.set(xlabel='RMSE (BPM)',title='LOSO RMSE across participants'); save(fig,'fig02_rmse')
 q = metrics.groupby('model').Pearson_r.agg(['mean','std']).sort_values('mean')
-fig, ax = plt.subplots(figsize=(7,4.5)); ax.barh(q.index,q['mean'],xerr=q['std'],color='#4c9f70'); ax.set(xlabel='Pearson correlation',xlim=(0,1)); save(fig,'fig03_pearson')
+fig, ax = plt.subplots(figsize=(7,4.5)); ax.barh(q.index,q['mean'],xerr=q['std'],color='#4c9f70'); ax.set(xlabel='Pearson correlation',xlim=(0,1.05)); save(fig,'fig03_pearson')
 
 # 4-6 fold, participant and error views
 piv = metrics.pivot_table(index='model',columns='fold',values='MAE')
