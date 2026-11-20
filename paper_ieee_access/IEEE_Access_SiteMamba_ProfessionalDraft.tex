@@ -52,7 +52,8 @@ The literature can be separated into four methodological questions: how the phys
 \label{tab:related}
 \centering
 \small
-\begin{tabularx}{\textwidth}{l l l l l X}
+\scriptsize
+\begin{tabular}{p{1.55cm}p{2.35cm}p{1.75cm}p{1.85cm}p{1.75cm}p{4.95cm}}
 \toprule
 \textbf{Family} & \textbf{Representative work} & \textbf{Temporal unit} & \textbf{Fusion} & \textbf{Split emphasis} & \textbf{Role here}\\
 \midrule
@@ -64,7 +65,7 @@ Global attention & Transformer \cite{vaswani2017attention} & Self-attention & Pa
 Selective state space & Mamba/Mamba-2 \cite{gu2024mamba,dao2024ssm} & Input-dependent recurrence & Backbone-level & Same split here & Temporal backbone family\\
 Proposed model & SiteMamba & Selective state space & Site embedding + quality gate & \textbf{Complete 20-fold LOSO} & Jointly tests temporal memory, site shift, and quality modulation\\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table*}
 
 \section{Method}
