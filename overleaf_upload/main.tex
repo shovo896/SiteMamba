@@ -657,7 +657,7 @@ We use the public \emph{Multi-site PPG} dataset (the \texttt{snowballlab/Multisi
 We align the four device streams using their released window timestamps: the site with the fewest windows supplies the reference times, and a nearest window from every other site is retained only when its timestamp lies within 500~ms. Signals are downsampled from 100 to 25~Hz, yielding 200 samples per 8-second channel; each input window is standardized independently, while raw accelerometer variability is retained for the motion score. Labels outside 30--240~BPM are removed. A model example then consists of 53 consecutive overlapping windows (about 60 seconds), with no sequence crossing a participant boundary. This description identifies the exact dataset subset and processing unit; it does not convert this research cohort into an external or clinical validation set.
 
 \subsection{Primary 20-Fold LOSO Protocol}
-The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; one participant from the remaining set is reserved for validation; and all other participants form the training set. Window extraction is performed within each participant record, but all fitted operations remain fold isolated: normalization statistics, quality-feature standardization, model parameters, early-stopping decisions, and checkpoint selection are computed without the held-out participant. The selected checkpoint is evaluated once on all windows from participant $k$, after which window-level predictions are aggregated to participant-level MAE, RMSE, correlation, and bias. The 20 resulting participant scores are the statistical units for confidence intervals and paired tests.
+The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; one participant from the remaining set is reserved for validation; and all other participants form the training set. Window extraction is performed within each participant record, but all fitted operations remain fold isolated: normalization statistics, quality-feature standardization, model parameters, early-stopping decisions, and checkpoint selection are computed without the held-out participant. This separation avoids the optimistic bias that can arise when model selection and error estimation reuse the same data \cite{varma2006bias}. The selected checkpoint is evaluated once on all windows from participant $k$, after which window-level predictions are aggregated to participant-level MAE, RMSE, correlation, and bias. The 20 resulting participant scores are the statistical units for confidence intervals and paired tests.
 
 This protocol answers a deliberately narrow question: can a system trained on the remaining participants estimate the target for an unseen participant from the same study cohort? It does not use the test participant to tune thresholds, reject difficult windows, or select epochs. Consequently, it is stronger than a window-random split but remains an internal subject-independent evaluation rather than external clinical validation.
 
@@ -670,10 +670,10 @@ The archived execution record identifies an AWS-hosted NVIDIA A10G GPU with PyTo
 Hardware provenance is reported to make the computational scope auditable, not to imply a hardware-normalized comparison with other studies. The paper does not claim an A100 configuration because the archived execution logs identify A10G for the executed runs. Exact instance type, GPU count, and cloud cost are not inferred where they are absent from the preserved record.
 
 \subsection{Metrics and Statistical Analysis}
-We report MAE, RMSE, Pearson correlation, and bias because they diagnose different aspects of error. MAE summarizes typical absolute deviation; RMSE is more sensitive to large departures; correlation measures co-variation; and bias/agreement plots expose systematic offset. For the 20-fold analysis, confidence intervals use the 20 participant-level scores and paired tests compare models on the same held-out participants. For the five-fold study, seeds are first averaged within each fold; confidence intervals and paired tests then use the five fold-level values. We report paired $t$-tests, Wilcoxon signed-rank tests, and Cohen's $d_z$, but interpret the smaller study cautiously because five pairs cannot support finely resolved ranking claims.
+We report MAE, RMSE, Pearson correlation, and bias because they diagnose different aspects of error. MAE summarizes typical absolute deviation; RMSE is more sensitive to large departures; correlation measures co-variation; and bias/agreement plots expose systematic offset \cite{bland1986}. For the 20-fold analysis, confidence intervals use nonparametric bootstrap resampling of the 20 participant-level scores \cite{efron1993bootstrap}, and paired tests compare models on the same held-out participants. For the five-fold study, seeds are first averaged within each fold; confidence intervals and paired tests then use the five fold-level values. We report paired $t$-tests, Wilcoxon signed-rank tests, and Cohen's $d_z$ \cite{wilcoxon1945,cohen1988}, but interpret the smaller study cautiously because five pairs cannot support finely resolved ranking claims. The planned pairwise contrasts are reported individually; they are not reframed as a broad exploratory discovery screen, for which false-discovery-rate control would be appropriate \cite{benjamini1995}.
 
 \subsection{Implementation and Reproducibility}
-All compared models receive the same windowed inputs and participant-wise split. The secondary study uses 15 epochs and the fixed seeds $\{11,22,33\}$; the full LOSO run uses the publication-training schedule preserved in the executed notebook. For every completed run, the workflow stores participant-level predictions, the validation-selected checkpoint, training history, and summary metrics before the next run begins. The local project contains the executed notebooks, analysis scripts, CSV exports, figures, and LaTeX source required to regenerate the reported tables and diagnostics without access to the terminated cloud instance. This preserves result provenance even though it does not recreate the original cloud environment automatically.
+All compared models receive the same windowed inputs and participant-wise split. The secondary study uses 15 epochs and the fixed seeds $\{11,22,33\}$; the full LOSO run uses the publication-training schedule preserved in the executed notebook. Optimization uses AdamW with the recorded $3\times10^{-4}$ learning rate and $10^{-3}$ decoupled weight decay \cite{loshchilov2019adamw}. For every completed run, the workflow stores participant-level predictions, the validation-selected checkpoint, training history, and summary metrics before the next run begins. The local project contains the executed notebooks, analysis scripts, CSV exports, figures, and LaTeX source required to regenerate the reported tables and diagnostics without access to the terminated cloud instance. This preserves result provenance even though it does not recreate the original cloud environment automatically.
 
 \begin{table}[t]
 \caption{Evaluation design used in the paper.}
@@ -763,41 +763,41 @@ The gate and motion analyses show how the model changes its reliance on site-spe
 \subsection{Complementary Accuracy and Participant Heterogeneity}
 MAE alone does not distinguish a uniformly moderate error from a distribution containing rare, large failures. We therefore examine RMSE and correlation alongside the participant-resolved results. Figure~\ref{fig:metric-participant-results} shows that the model comparison is not reduced to one scalar: RMSE tests sensitivity to large deviations, Pearson $r$ measures tracking, the heatmap exposes difficult folds, and the participant profiles show whether model rankings persist across people. The fold variability is substantial enough that participant identity must remain the unit of analysis; reporting windows as independent observations would overstate precision.
 
-\begin{figure*}[t]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.48\textwidth,height=0.25\textheight,keepaspectratio]{fig02_rmse}\hfill
-\includegraphics[width=0.48\textwidth,height=0.25\textheight,keepaspectratio]{fig03_pearson}\\[0.4em]
-\includegraphics[width=0.48\textwidth,height=0.25\textheight,keepaspectratio]{fig04_fold_heatmap}\hfill
-\includegraphics[width=0.48\textwidth,height=0.25\textheight,keepaspectratio]{fig05_participant_profiles}
-\caption{Complementary accuracy and participant heterogeneity. Top: RMSE (left) and Pearson correlation (right). Bottom: fold-wise MAE heatmap (left) and participant profiles (right). Error bars and fold-level variation are retained to avoid interpreting a mean as uniform performance.}
+\includegraphics[width=\columnwidth,height=0.16\textheight,keepaspectratio]{fig02_rmse}\\[0.25em]
+\includegraphics[width=\columnwidth,height=0.16\textheight,keepaspectratio]{fig03_pearson}\\[0.25em]
+\includegraphics[width=\columnwidth,height=0.16\textheight,keepaspectratio]{fig04_fold_heatmap}\\[0.25em]
+\includegraphics[width=\columnwidth,height=0.16\textheight,keepaspectratio]{fig05_participant_profiles}
+\caption{Complementary accuracy and participant heterogeneity. From top to bottom: RMSE, Pearson correlation, fold-wise MAE heatmap, and participant profiles. Error bars and fold-level variation are retained to avoid interpreting a mean as uniform performance.}
 \label{fig:metric-participant-results}
-\end{figure*}
+\end{figure}
 
 The four panels lead to two conclusions. First, SiteMamba's advantage in mean MAE should be read together with the uncertainty intervals: several model intervals overlap, so the claim rests on paired participant comparisons rather than visual separation of aggregate bars. Second, no single model is uniformly best for every participant. The heatmap contains participant-specific reversals, and the profile plot contains isolated peaks shared by several architectures. Those cases are more consistent with difficult participant or acquisition conditions than with a failure unique to one backbone. This is precisely why the paired LOSO analysis is more informative than pooling all windows.
 
 \subsection{Distributional Error and Agreement}
 Figure~\ref{fig:error-agreement} separates typical performance from tail behaviour. The empirical CDF directly reports the fraction of predictions below any absolute-error threshold; the true-versus-predicted panel tests range coverage and highlights off-diagonal outliers. Most predictions concentrate near the identity line, but the sparse extreme deviations remain visible and motivate the RMSE and participant-level analyses. We therefore interpret the low average error as a summary of the observed cohort, not as a guarantee that every window is reliable.
 
-\begin{figure*}[t]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.49\textwidth,height=0.30\textheight,keepaspectratio]{fig06_error_cdf}\hfill
-\includegraphics[width=0.49\textwidth,height=0.30\textheight,keepaspectratio]{fig07_true_pred}
-\caption{Distributional error and pointwise agreement. Left: empirical CDF of absolute error. Right: reference versus prediction with the identity line. The panels expose tail failures and range-dependent deviations that are hidden by the mean MAE.}
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig06_error_cdf}\\[0.3em]
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig07_true_pred}
+\caption{Distributional error and pointwise agreement. Top: empirical CDF of absolute error. Bottom: reference versus prediction with the identity line. The panels expose tail failures and range-dependent deviations that are hidden by the mean MAE.}
 \label{fig:error-agreement}
-\end{figure*}
+\end{figure}
 
 The CDFs rise rapidly and remain close over much of the common error range, indicating that the principal differences among models are comparatively subtle for typical windows. Separation becomes more consequential in the tail, where a small number of large errors can change RMSE without producing a comparable change in median behaviour. In the scatter plot, the dense central cloud follows the identity line, whereas a limited number of points depart sharply from it. These departures should not be removed merely to improve presentation: they represent the operating conditions under which a subject-independent system is most likely to require uncertainty-aware rejection or additional sensing.
 
 \subsection{Bias, Residuals, and Uncertainty}
 Correlation is insufficient for agreement because a biased estimator can still track the reference closely. The Bland--Altman and residual panels in Fig.~\ref{fig:bias-residuals} examine the error as a function of measurement magnitude and sample index. The central concentration is accompanied by outliers, so uncertainty must be treated as a ranking signal rather than a proof of correctness. Figure~\ref{fig:uncertainty-results} consequently evaluates both calibration and selective coverage. A useful uncertainty score should assign larger values to harder windows and reduce observed error as low-confidence predictions are withheld.
 
-\begin{figure*}[t]
+\begin{figure}[H]
 \centering
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig08_bland_altman}\hfill
-\includegraphics[width=0.49\textwidth,height=0.28\textheight,keepaspectratio]{fig09_residuals}
-\caption{Agreement diagnostics. Left: Bland--Altman difference versus mean. Right: residual sequence. The horizontal structure and isolated extremes are reported explicitly rather than being absorbed into a single correlation coefficient.}
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig08_bland_altman}\\[0.3em]
+\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig09_residuals}
+\caption{Agreement diagnostics. Top: Bland--Altman difference versus mean. Bottom: residual sequence. The horizontal structure and isolated extremes are reported explicitly rather than being absorbed into a single correlation coefficient.}
 \label{fig:bias-residuals}
-\end{figure*}
+\end{figure}
 
 The Bland--Altman panel places most differences near the central band but also reveals asymmetric extreme errors. The residual sequence confirms that the error distribution is sharply concentrated with a sparse tail rather than uniformly diffuse. Consequently, one summary standard deviation is not an adequate description of reliability. The agreement analysis is used here as a diagnostic of the prediction process; it is not presented as interchangeability with a clinical reference instrument.
 
@@ -855,7 +855,7 @@ The participant profiles and fold-stability plot are most informative for the fi
 \paragraph{Operational implication.}
 For prospective use, the model should return a prediction together with its uncertainty and the quality information that produced the gate weights. A high-error regime cannot be identified from the target at inference time, but low coverage, extreme motion, unusual gate concentration, or elevated predictive uncertainty can be logged before a decision is made. The present study evaluates those quantities retrospectively; it does not define a deployment threshold. A threshold should be prespecified and calibrated on data that are independent of both model fitting and final evaluation.
 
-SHAP and LIME are applied only to a surrogate of the gate-level summary. Figure~\ref{fig:surrogate-results} shows that both methods emphasize motion- and weight-related features, but their scales and signs are not directly interchangeable. Agreement can support a behavioural interpretation of the gate; disagreement is retained as uncertainty. Neither method identifies a biological mechanism or converts association into causation.
+SHAP and LIME are applied only to a surrogate of the gate-level summary \cite{lundberg2017shap,ribeiro2016lime}. Figure~\ref{fig:surrogate-results} shows that both methods emphasize motion- and weight-related features, but their scales and signs are not directly interchangeable. Agreement can support a behavioural interpretation of the gate; disagreement is retained as uncertainty. Neither method identifies a biological mechanism or converts association into causation.
 
 \begin{figure}[H]
 \centering
