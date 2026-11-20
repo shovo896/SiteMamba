@@ -90,6 +90,30 @@ and the site features are fused as
 \end{equation}
 This gate is a learned weighting mechanism, not a causal explanation of the physiology. The SHAP and LIME figures in this paper are therefore described as gate-level surrogate explanations.
 
+\subsection{End-to-End Data Flow}
+The system is deliberately organized as a sequence of deterministic stages. First, synchronized optical and inertial channels are divided into fixed-length windows. Second, normalization constants are estimated on the training participants of the current fold and reused unchanged for validation and test windows. Third, the normalized channels are projected into a common latent width. The site identifier is represented by a learned embedding and added to this projection; it is not used as a label or a shortcut to the target. Fourth, quality descriptors and motion statistics are passed through a small gate network. Finally, the gated sequence is processed by the state-space backbone and a regression head.
+
+This ordering matters for leakage control. A test participant can affect neither the normalization constants nor the learned gate parameters. At inference time the gate is only a deterministic function of the held-out window and its recorded site identifier.
+
+\subsection{Site-Conditioned Representation}
+Let $S$ denote the number of instrument/site categories and $d$ the latent width. For window $p$, the site branch is
+\begin{equation}
+    e_p=E_s\,\mathrm{onehot}(s_p),\qquad h^{(0)}_{p,t}=W_xx_{p,t}+e_p+b_x.
+\end{equation}
+The embedding provides a compact representation of systematic site differences while the temporal input remains available at every time step. This design is preferable to training a separate network per site because all sites share the temporal parameters and the number of learned site parameters is small.
+
+\subsection{Quality Gate}
+The gate receives descriptors such as signal validity, motion magnitude, and window-level quality statistics. Its logits and normalized weights are
+\begin{equation}
+    a_p=W_2\,\rho(W_1q_p+b_1)+b_2,qquad
+    g_p=\mathrm{softmax}(a_p).
+\end{equation}
+The fused temporal feature is
+\begin{equation}
+    \tilde h_{p,t}=h^{(0)}_{p,t}+\sum_{s=1}^{S}g_{p,s}h^{(0)}_{p,t,s}.
+\end{equation}
+The residual term prevents a low gate value from deleting the entire observation. The gate is regularized only through the training objective; no hand-written motion threshold is used to decide whether a sample is valid.
+
 \subsection{Selective State-Space Backbone}
 The fused sequence is processed by selective state-space blocks. A compact continuous-time form is
 \begin{equation}
@@ -105,6 +129,9 @@ Residual normalization and a prediction head produce $\hat y_p$. The training ob
 \end{equation}
 where the first term is the implemented regression loss and the second discourages unstable gate magnitudes.
 
+\subsection{Prediction and Optimization}
+The final state is mapped to the target with a linear prediction head. During training, gradients pass through the input projection, site embedding, gate, state-space scan, and prediction head. The best checkpoint is selected using validation MAE within the current participant fold. The test participant is evaluated once after checkpoint selection. This procedure prevents test-window performance from influencing early stopping or model selection.
+
 \section{Experimental Design}
 \subsection{Primary 20-Fold LOSO Protocol}
 The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; a validation participant is selected from the remaining participants, and all other participants form the training set. Normalization, feature statistics, checkpoint selection, and predictions follow this split. The final participant-level MAE is computed after aggregating all test windows for that participant.
@@ -114,6 +141,27 @@ To control the cost of a broad comparison, the secondary study uses five held-ou
 
 \subsection{Metrics and Statistical Analysis}
 We report MAE, RMSE, Pearson correlation, and bias. For the 20-fold analysis, confidence intervals use the 20 participant-level scores. Paired tests use the same held-out participants for each model. For the five-fold study, seeds are first averaged within each fold; confidence intervals and paired tests then use the five folds as statistical units. We report paired $t$-tests, Wilcoxon signed-rank tests, and Cohen's $d_z$; the smaller study is interpreted cautiously because it has only five pairs.
+
+\subsection{Implementation and Reproducibility}
+All compared models receive the same windowed inputs and participant-wise split. The secondary study uses 15 epochs and the fixed seeds $\{11,22,33\}$; the full LOSO run uses the configured publication-training schedule recorded in the executed notebook. We save the participant-level predictions, checkpoint selected from validation data, training history, and summary metrics. The local project contains the executed notebooks, analysis scripts, CSV exports, figures, and LaTeX source so that the reported tables can be regenerated without access to the terminated cloud instance.
+
+\begin{table}[t]
+\caption{Evaluation design used in the paper.}
+\label{tab:protocol}
+\centering
+\small
+\begin{tabular}{p{0.33\columnwidth}p{0.55\columnwidth}}
+\toprule
+Primary claim & Complete 20-participant LOSO\\
+Statistical unit & Held-out participant\\
+Secondary comparison & Five subject-wise folds\\
+Secondary seeds & 11, 22, 33\\
+Secondary epochs & 15\\
+Metrics & MAE, RMSE, Pearson $r$, bias\\
+Model selection & Lowest validation MAE\\
+\bottomrule
+\end{tabular}
+\end{table}
 
 \section{Results}
 \subsection{Primary Result: Complete 20-Participant LOSO}
