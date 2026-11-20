@@ -1,6 +1,6 @@
 \documentclass[journal]{IEEEtran}
 \usepackage{amsmath,amssymb,booktabs,graphicx,url,xcolor,multirow,tabularx,makecell}
-\usepackage{algorithm}
+\usepackage{algorithm,float}
 \usepackage{algorithmic}
 \usepackage{placeins}
 \graphicspath{{figures/}}
@@ -801,7 +801,7 @@ Correlation is insufficient for agreement because a biased estimator can still t
 
 The Bland--Altman panel places most differences near the central band but also reveals asymmetric extreme errors. The residual sequence confirms that the error distribution is sharply concentrated with a sparse tail rather than uniformly diffuse. Consequently, one summary standard deviation is not an adequate description of reliability. The agreement analysis is used here as a diagnostic of the prediction process; it is not presented as interchangeability with a clinical reference instrument.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig10_uncertainty_calibration}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig11_error_coverage}
@@ -814,7 +814,7 @@ The calibration curve shows that bins assigned greater uncertainty generally exh
 \subsection{Quality Gate Behaviour}
 The quality gate is intended to redistribute reliance among sites, not to provide a causal physiological explanation. Figure~\ref{fig:weight-results} first tests for a degenerate solution: the mean and distribution views show whether all windows collapse onto one branch. Figure~\ref{fig:motion-results} then relates the learned weights to observed motion. The signed, site-dependent relationships in Fig.~\ref{fig:dynamic} and the binned summaries indicate that the gate is context dependent rather than a fixed global weighting. Because these associations can also reflect dataset-specific acquisition patterns, we do not interpret them as evidence that motion causes a particular site weight.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig12_site_weights}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig13_weight_distributions}
@@ -824,7 +824,7 @@ The quality gate is intended to redistribute reliance among sites, not to provid
 
 The mean-weight panel shows a clear preference structure, while the distribution panel demonstrates that the allocation is not constant. A fixed weighted average would appear as a narrow distribution around one value for each site; the broader distributions indicate window-dependent modulation. At the same time, unequal average weights may reflect persistent acquisition-quality differences. The gate should therefore be interpreted as a predictive allocation mechanism whose behaviour is auditable, not as a physiological ranking of body sites.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig14_motion_gate}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig16_motion_bins}
@@ -837,7 +837,7 @@ The motion analysis adds an important qualification. Window-level scatter is bro
 \subsection{Stability, Ablation, and Surrogate Explanations}
 The complete LOSO result and the five-fold ablation answer different questions. Fold stability assesses whether the primary ranking is dominated by a few participants; the matched ablation asks which components remain useful under a controlled but smaller budget. Figure~\ref{fig:stability-ablation} shows why the no-accelerometer result must be reported rather than hidden: auxiliary sensing is not automatically beneficial. The secondary result supports component-level diagnosis but is too small to replace the 20-participant primary analysis.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig17_fold_stability}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig18_ablation}
@@ -857,7 +857,7 @@ For prospective use, the model should return a prediction together with its unce
 
 SHAP and LIME are applied only to a surrogate of the gate-level summary. Figure~\ref{fig:surrogate-results} shows that both methods emphasize motion- and weight-related features, but their scales and signs are not directly interchangeable. Agreement can support a behavioural interpretation of the gate; disagreement is retained as uncertainty. Neither method identifies a biological mechanism or converts association into causation.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig19_shap_gate_surrogate}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig20_lime_gate_surrogate}
@@ -872,26 +872,25 @@ The diagnostics are mutually constraining. The primary MAE result establishes th
 
 No single plot is treated as decisive. For example, a favourable correlation cannot compensate for poor agreement, and a visually plausible gate cannot compensate for weak held-out performance. Conversely, the absence of perfect calibration does not erase a participant-level accuracy advantage; it limits how confidently the model can decide when to abstain. Table~\ref{tab:results-evidence} records these evidence boundaries explicitly so that descriptive, inferential, and mechanistic claims are not mixed.
 
-\begin{table*}[t]
+\begin{table}[H]
 \centering
-\caption{Evidence map for the Results section. Interpretations are restricted to the experiment that generated each artifact.}
+\caption{Evidence boundaries for the Results section. Each statement is restricted to the experiment that generated the cited artifact.}
 \label{tab:results-evidence}
-\scriptsize
-\setlength{\tabcolsep}{4pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{p{2.35cm}p{3.25cm}X X}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\columnwidth}{p{0.30\columnwidth}X}
 \toprule
-\textbf{Question} & \textbf{Primary evidence} & \textbf{Supported interpretation} & \textbf{Not established}\\
+\textbf{Question and evidence} & \textbf{Supported interpretation and boundary}\\
 \midrule
-Does SiteMamba reduce participant-level error? & Table~\ref{tab:primary}; Fig.~\ref{fig:primary-mae} & Lowest mean MAE among the evaluated sequence baselines in the complete 20-participant LOSO experiment & External-cohort or clinical superiority\\
-Is performance uniform across participants? & Fig.~\ref{fig:metric-participant-results} & Ranking and error magnitude vary across held-out participants; participant-level uncertainty is necessary & Window-level independence\\
-Are residuals and uncertainty well behaved? & Figs.~\ref{fig:bias-residuals} and \ref{fig:uncertainty-results} & Agreement, tail error, calibration, and selective coverage are directly inspectable & Guaranteed prospective calibration\\
-Does the gate respond to context? & Figs.~\ref{fig:dynamic}, \ref{fig:weight-results}, and \ref{fig:motion-results} & Site weights vary with windows and show motion-associated structure & Causal sensor or physiological attribution\\
-Which components matter? & Table~\ref{tab:secondary}; Fig.~\ref{fig:stability-ablation} & Controlled five-fold ablations identify useful and non-useful components under that budget & Replacement of the complete LOSO comparison\\
-What do SHAP/LIME explain? & Fig.~\ref{fig:surrogate-results} & Behaviour of a gate-level surrogate on the analysed data & Biological mechanism or causal importance\\
+Participant-level error (Table~\ref{tab:primary}; Fig.~\ref{fig:primary-mae}) & Lowest mean MAE among the evaluated sequence baselines in complete LOSO; not external-cohort or clinical superiority.\\
+Participant heterogeneity (Fig.~\ref{fig:metric-participant-results}) & Ranking and error vary across held-out participants; this does not make windows independent observations.\\
+Residuals and uncertainty (Figs.~\ref{fig:bias-residuals}, \ref{fig:uncertainty-results}) & Agreement, tail error, calibration, and selective coverage are inspectable; prospective calibration is not established.\\
+Context-dependent gate (Figs.~\ref{fig:dynamic}, \ref{fig:weight-results}, \ref{fig:motion-results}) & Site weights vary by window and motion-associated context; causal sensor or physiological attribution is not established.\\
+Components and surrogate explanations (Table~\ref{tab:secondary}; Figs.~\ref{fig:stability-ablation}, \ref{fig:surrogate-results}) & The five-fold study diagnoses components and the surrogate describes gate behaviour; neither replaces complete LOSO nor identifies biological mechanisms.\\
 \bottomrule
 \end{tabularx}
-\end{table*}
+\end{table}
 
 \clearpage
 \section{Discussion}
@@ -909,6 +908,11 @@ Taken together, the evidence supports a bounded conclusion. SiteMamba is a compe
 Several limitations constrain the scope of the conclusions. First, the broad SOTA and ablation comparison uses five held-out folds rather than the complete 20-fold design; its confidence intervals are consequently wide and its rankings may be participant dependent. Second, the cohort and acquisition configuration are limited to the present dataset. LOSO protects against within-cohort participant leakage, but it does not establish generalization to a new institution, device family, demographic distribution, or clinical population. Third, calibration and selective-coverage results are retrospective. They should be re-estimated prospectively before uncertainty is used for rejection or escalation decisions.
 
 Fourth, the quality descriptors and site labels may encode dataset-specific acquisition patterns. The residual fusion path reduces dependence on the gate, but it does not eliminate the possibility that site identity acts as a shortcut. External-device and leave-one-site-out studies are needed to test that failure mode. Finally, the SHAP and LIME results concern a gate-level surrogate and should not be interpreted as causal physiological explanations. Future work should prioritize external cohorts, device-shift experiments, prespecified calibration tests, and sensitivity analyses over adding further model complexity.
+
+\subsection{Reproducibility and Reporting Scope}
+Reproducibility in this setting has three distinct requirements. First, another investigator must be able to reconstruct the participant-wise split, window alignment, training schedule, and metric aggregation; a headline MAE alone is insufficient. Second, the retained artifacts must distinguish executed results from implementation choices and from future experiments. The manuscript therefore reports the complete LOSO result separately from the smaller five-fold study, retains seed and fold structure in the secondary analysis, and attaches each diagnostic to its statistical unit. This prevents a convenient figure, an exploratory ablation, or a window-level count from being mistaken for a new independent confirmation of the main result.
+
+Third, a deployment-oriented report must state what remains unmeasured. In the present study, the model was evaluated on released ECG-aligned windows from a single multi-site cohort; it was not tested prospectively, on a new institution, or under an independently chosen decision threshold. The stored predictions, checkpoints, histories, figures, and source files make the reported experiment auditable, but they do not replace a preregistered external validation. A subsequent study should freeze the preprocessing and model-selection rules before evaluating a new cohort, report all exclusions and failed runs, and assess calibration after the device and acquisition protocol have changed. These reporting boundaries are as important as numerical improvements because they determine which claims can be trusted to survive replication.
 
 \section{Conclusion}
 SiteMamba combines selective state-space temporal modeling with explicit site conditioning and a quality-aware fusion gate. In the complete 20-participant LOSO experiment, it obtains the lowest participant-level MAE among the evaluated sequence baselines, with paired tests, confidence intervals, residual diagnostics, and uncertainty analyses reported at the appropriate statistical unit. The controlled secondary study identifies cross-attention as a strong alternative and shows that auxiliary sensing is not automatically beneficial. The resulting evidence supports SiteMamba as a reproducible and auditable approach to subject-independent physiological estimation, while leaving external-device and external-cohort validation as necessary next steps.
