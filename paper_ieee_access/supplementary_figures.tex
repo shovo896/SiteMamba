@@ -1,0 +1,38 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.65in]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\graphicspath{{../outputs/paper_figures/}}
+\title{Supplementary Figures for SiteMamba}
+\author{SiteMamba Manuscript}
+\newcommand{\sfig}[2]{%
+  \begin{minipage}[t]{0.48\textwidth}\centering
+  \includegraphics[width=\linewidth]{#1}\captionof{figure}{#2}
+  \end{minipage}\hfill}
+\begin{document}
+\maketitle
+\section*{Supplementary diagnostic figures}
+These figures are generated from the completed analysis pipeline and complement the main manuscript.
+
+\sfig{fig01_mae_ci}{Primary participant-level MAE and confidence intervals.}
+\sfig{fig02_rmse}{RMSE comparison.}\par\vspace{0.5em}
+\sfig{fig03_pearson}{Pearson correlation comparison.}
+\sfig{fig04_fold_heatmap}{Fold-level performance heatmap.}\par\vspace{0.5em}
+\sfig{fig05_participant_profiles}{Participant-level profiles.}
+\sfig{fig06_error_cdf}{Absolute-error cumulative distribution.}\par\vspace{0.5em}
+\sfig{fig07_true_pred}{Observed versus predicted values.}
+\sfig{fig08_bland_altman}{Bland--Altman agreement.}\par\vspace{0.5em}
+\sfig{fig09_residuals}{Residual diagnostics.}
+\sfig{fig10_uncertainty_calibration}{Uncertainty calibration.}\par\vspace{0.5em}
+\sfig{fig11_error_coverage}{Error coverage.}
+\sfig{fig12_site_weights}{Learned site weights.}\par\vspace{0.5em}
+\sfig{fig13_weight_distributions}{Gate-weight distributions.}
+\sfig{fig14_motion_gate}{Motion-conditioned gate behaviour.}\par\vspace{0.5em}
+\sfig{fig15_gate_motion_corr}{Gate--motion correlation.}
+\sfig{fig16_motion_bins}{Motion-bin analysis.}\par\vspace{0.5em}
+\sfig{fig17_fold_stability}{Fold stability.}
+\sfig{fig18_ablation}{Ablation results.}\par\vspace{0.5em}
+\sfig{fig19_shap_gate_surrogate}{SHAP gate-surrogate explanation.}
+\sfig{fig20_lime_gate_surrogate}{LIME gate-surrogate explanation.}
+\end{document}

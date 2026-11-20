@@ -133,6 +133,38 @@ where the first term is the implemented regression loss and the second discourag
 \subsection{Prediction and Optimization}
 The final state is mapped to the target with a linear prediction head. During training, gradients pass through the input projection, site embedding, gate, state-space scan, and prediction head. The best checkpoint is selected using validation MAE within the current participant fold. The test participant is evaluated once after checkpoint selection. This procedure prevents test-window performance from influencing early stopping or model selection.
 
+\subsection{Reproducible Algorithms}
+The two algorithms below summarize the actual experimental contribution and are placed next to the method, rather than being detached at the end of the paper.
+\begin{algorithm}[t]
+\caption{Leakage-Safe Participant-Wise LOSO Evaluation}
+\label{alg:loso}
+\begin{algorithmic}[1]
+\REQUIRE Participant set $\mathcal P$, windows $\mathcal D_p$, model family $f_\theta$
+\FOR{each participant $k\in\mathcal P$}
+    \STATE Hold out $\mathcal D_k$; select validation participant $v\neq k$.
+    \STATE Fit normalization and quality statistics on training participants only.
+    \STATE Train $f_\theta$ and select the checkpoint with lowest validation MAE.
+    \STATE Predict all windows of $\mathcal D_k$ without updating $\theta$.
+    \STATE Aggregate predictions to participant-level MAE, RMSE, correlation, and bias.
+\ENDFOR
+\STATE Return the 20 participant-level result vectors and paired comparisons.
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[t]
+\caption{Dynamic Quality-Gate Analysis}
+\label{alg:dynamic}
+\begin{algorithmic}[1]
+\REQUIRE Trained SiteMamba model, held-out windows, motion descriptors
+\FOR{each held-out window}
+    \STATE Compute gate weights $g$, prediction error, motion, and site identifier.
+\ENDFOR
+\STATE Bin windows by motion and summarize gate means and correlations.
+\STATE Fit SHAP/LIME surrogates to the gate-level feature summary.
+\STATE Export motion, calibration, residual, and explanation figures.
+\end{algorithmic}
+\end{algorithm}
+
 \section{Experimental Design}
 \subsection{Primary 20-Fold LOSO Protocol}
 The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; a validation participant is selected from the remaining participants, and all other participants form the training set. Normalization, feature statistics, checkpoint selection, and predictions follow this split. The final participant-level MAE is computed after aggregating all test windows for that participant.
@@ -237,61 +269,22 @@ The SOTA comparison uses five folds rather than the complete 20-fold design, and
 We presented SiteMamba, a quality-aware multi-site state-space model for subject-independent physiological signal estimation. The complete 20-participant LOSO experiment is the primary evidence: SiteMamba achieves the lowest participant-level MAE among the evaluated sequence baselines, with uncertainty and paired participant tests reported transparently. A secondary five-fold study shows that cross-attention is a strong alternative and that modality quality matters. Together, the results support SiteMamba as a competitive and interpretable approach without overstating the evidence from the smaller comparison.
 
 \appendices
-\section{Reproducible Algorithms}
-Only the two algorithms that define the experimental contribution are included; implementation details are provided in the accompanying code.
-\begin{algorithm}[t]
-\caption{Leakage-Safe Participant-Wise LOSO Evaluation}
-\label{alg:loso}
-\begin{algorithmic}[1]
-\REQUIRE Participant set $\mathcal P$, windows $\mathcal D_p$, model family $f_\theta$
-\FOR{each participant $k\in\mathcal P$}
-    \STATE Set $\mathcal D_{\mathrm{test}}\leftarrow\mathcal D_k$ and exclude $k$ from all fitting operations.
-    \STATE Select validation participant $v\in\mathcal P\setminus\{k\}$; use the remaining participants for training.
-    \STATE Fit normalization and quality statistics on training participants only.
-    \STATE Train $f_\theta$; select the checkpoint with lowest validation MAE.
-    \STATE Predict every window of $\mathcal D_k$ without updating $\theta$.
-    \STATE Aggregate predictions to participant-level MAE, RMSE, correlation, and bias.
-\ENDFOR
-\STATE Return the 20 participant-level result vectors and paired comparisons.
-\end{algorithmic}
-\end{algorithm}
-
-\begin{algorithm}[t]
-\caption{Dynamic Quality-Gate and Explanation Analysis}
-\label{alg:dynamic}
-\begin{algorithmic}[1]
-\REQUIRE Trained SiteMamba model, held-out windows, motion descriptors
-\FOR{each held-out window}
-    \STATE Compute site/modality gate weights $g$ and the model prediction.
-    \STATE Store $(g,\mathrm{motion},\mathrm{error},\mathrm{site})$ without changing model parameters.
-\ENDFOR
-\STATE Bin windows by motion level and summarize gate means and correlations.
-\STATE Fit SHAP/LIME surrogate explanations to the gate-level feature summary.
-\STATE Export motion, calibration, residual, SHAP, and LIME diagnostic figures.
-\end{algorithmic}
-\end{algorithm}
-
 \section{Extended Analysis Figures}
-The following figures are included as an extended diagnostic record from the executed pipeline.
-\newcommand{\extfig}[3]{\begin{figure*}[p]\centering\includegraphics[width=.78\textwidth]{#1}\caption{#2}\label{#3}\end{figure*}}
-\extfig{fig02_rmse}{RMSE comparison.}{fig:rmse}
-\extfig{fig03_pearson}{Pearson correlation comparison.}{fig:pearson}
-\extfig{fig04_fold_heatmap}{Fold-level performance heatmap.}{fig:heatmap}
-\extfig{fig05_participant_profiles}{Participant profiles.}{fig:profiles}
-\extfig{fig06_error_cdf}{Absolute-error cumulative distribution.}{fig:cdf}
-\extfig{fig07_true_pred}{Observed versus predicted values.}{fig:truepred}
-\extfig{fig08_bland_altman}{Bland--Altman agreement.}{fig:bland}
-\extfig{fig09_residuals}{Residual diagnostics.}{fig:residuals}
-\extfig{fig10_uncertainty_calibration}{Uncertainty calibration.}{fig:calibration}
-\extfig{fig11_error_coverage}{Error coverage.}{fig:coverage}
-\extfig{fig12_site_weights}{Site weights.}{fig:siteweights}
-\extfig{fig13_weight_distributions}{Gate-weight distributions.}{fig:weightdist}
-\extfig{fig14_motion_gate}{Motion-conditioned gate behaviour.}{fig:motiongate}
-\extfig{fig16_motion_bins}{Motion-bin analysis.}{fig:motionbins}
-\extfig{fig17_fold_stability}{Fold stability.}{fig:stability}
-\extfig{fig18_ablation}{Ablation results.}{fig:ablation}
-\extfig{fig19_shap_gate_surrogate}{SHAP gate-surrogate explanation.}{fig:shap}
-\extfig{fig20_lime_gate_surrogate}{LIME gate-surrogate explanation.}{fig:lime}
+All 20 diagnostic figures are included in this main manuscript. Figures 1 and 15 appear in the Results and Dynamic Analysis sections; the remaining figures are arranged below as paired appendix panels to preserve readable page economy.
+\newcommand{\pairfig}[4]{%
+\begin{figure*}[p]\centering
+\begin{minipage}[t]{0.47\textwidth}\centering\includegraphics[width=\linewidth]{#1}\\[-1mm]\scriptsize\textbf{#2}\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}\centering\includegraphics[width=\linewidth]{#3}\\[-1mm]\scriptsize\textbf{#4}\end{minipage}
+\end{figure*}}
+\pairfig{fig02_rmse}{Fig. 2. RMSE comparison.}{fig03_pearson}{Fig. 3. Pearson correlation.}
+\pairfig{fig04_fold_heatmap}{Fig. 4. Fold performance heatmap.}{fig05_participant_profiles}{Fig. 5. Participant profiles.}
+\pairfig{fig06_error_cdf}{Fig. 6. Absolute-error CDF.}{fig07_true_pred}{Fig. 7. Observed versus predicted.}
+\pairfig{fig08_bland_altman}{Fig. 8. Bland--Altman agreement.}{fig09_residuals}{Fig. 9. Residual diagnostics.}
+\pairfig{fig10_uncertainty_calibration}{Fig. 10. Uncertainty calibration.}{fig11_error_coverage}{Fig. 11. Error coverage.}
+\pairfig{fig12_site_weights}{Fig. 12. Learned site weights.}{fig13_weight_distributions}{Fig. 13. Gate-weight distributions.}
+\pairfig{fig14_motion_gate}{Fig. 14. Motion-conditioned gate.}{fig16_motion_bins}{Fig. 16. Motion-bin analysis.}
+\pairfig{fig17_fold_stability}{Fig. 17. Fold stability.}{fig18_ablation}{Fig. 18. Ablation results.}
+\pairfig{fig19_shap_gate_surrogate}{Fig. 19. SHAP gate surrogate.}{fig20_lime_gate_surrogate}{Fig. 20. LIME gate surrogate.}
 
 \nocite{*}
 \bibliographystyle{IEEEtran}
