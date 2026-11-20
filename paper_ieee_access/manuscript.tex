@@ -1,0 +1,134 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{multirow}
+
+\graphicspath{{../outputs/paper_figures/}}
+
+\title{Quality-Aware Multi-Site Mamba for Subject-Independent Physiological Signal Estimation}
+
+\author{Author~Name,~\IEEEmembership{Member,~IEEE,}
+        and~Coauthor~Name% 
+\thanks{The authors are with the Department of XXX, XXX University (e-mail: author@example.com).}%
+}
+
+\markboth{IEEE Access Manuscript}{Author \MakeLowercase{\textit{et al.}}: Quality-Aware Multi-Site Mamba}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Remote physiological estimation from wearable and optical signals is strongly affected by motion, sensor-site variation, and participant shift. We present SiteMamba, a quality-aware multi-site state-space model that combines temporal Mamba dynamics with site-conditioned representations and a differentiable quality gate. The model is evaluated with participant-wise splits rather than random windows, including a completed 20-participant leave-one-subject-out (LOSO) experiment and a matched five-fold comparison against recent sequence baselines. In the completed SOTA/ablation study (five held-out participants, three seeds, and 15 epochs), SiteMamba obtained a mean MAE of 2.244 with a 95\% fold-level confidence interval of [1.093, 3.394]. Cross-attention obtained 2.030, while removing the accelerometer channel obtained 1.938, indicating that the value of each modality is dataset dependent. Paired tests across the five folds did not remain significant after false-discovery-rate correction. These results support SiteMamba as a competitive and interpretable subject-independent model, while motivating careful analysis of modality quality and cross-site generalization.
+\end{abstract}
+
+\begin{IEEEkeywords}
+physiological signal estimation, remote photoplethysmography, state-space model, Mamba, subject-independent learning, quality-aware fusion, wearable sensing.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{P}{hysiological} signal estimation from optical and inertial measurements is attractive for unobtrusive monitoring, but performance often degrades under motion, illumination changes, sensor-site shifts, and unseen participants. Randomly splitting overlapping windows can hide this difficulty by allowing subject-specific information to appear in both training and test sets. We therefore focus on subject-independent evaluation and explicitly model signal quality and sensor site.
+
+Recent state-space sequence models provide an efficient alternative to quadratic self-attention for long sequences \cite{gu2024mamba}. However, a temporal backbone alone does not determine how heterogeneous sites and noisy auxiliary channels should be fused. SiteMamba addresses this gap with a multi-site representation and a quality-aware gate that modulates the contribution of each site and modality before temporal prediction.
+
+The contributions of this work are:
+\begin{itemize}
+    \item a quality-aware multi-site Mamba architecture for participant-independent physiological estimation;
+    \item a leakage-resistant evaluation protocol with full 20-participant LOSO analysis and a matched multi-seed SOTA/ablation study;
+    \item dynamic motion/quality analysis and gate-level SHAP/LIME surrogate explanations; and
+    \item confidence intervals, paired tests, and effect sizes reported at the held-out-fold level.
+\end{itemize}
+
+\section{Related Work}
+\subsection{Sequence Models for Physiological Signals}
+Convolutional and recurrent models remain common for physiological time series, while Transformers model global interactions through attention \cite{hochreiter1997lstm,vaswani2017attention}. Mamba introduces selective state-space dynamics with linear-time sequence processing \cite{gu2024mamba}. Our comparison includes convolutional, attention-based, and Mamba variants under the same participant-wise protocol.
+
+\subsection{Robust and Subject-Independent Estimation}
+Robust evaluation requires participant-level separation and should report uncertainty rather than a single window-level score. We use fold-level aggregation and paired comparisons to separate generalization evidence from seed variability.
+
+\section{Method}
+\subsection{Problem Formulation}
+Let $x_{i,t}$ denote the synchronized input channels for participant $i$ and time index $t$, including optical and inertial measurements. The target waveform or physiological quantity is $y_{i,t}$. Given a training set containing participants disjoint from the test participant, the model estimates
+\begin{equation}
+    \hat{y}_{i,1:T}=f_{\theta}(x_{i,1:T},s_i,q_{i,1:T}),
+\end{equation}
+where $s_i$ is the site identifier and $q$ denotes estimated signal-quality features.
+
+\subsection{Quality-Aware Multi-Site Mamba}
+The input projection maps each window into a latent representation. Site-conditioned embeddings are added to the temporal representation, and a quality gate produces a bounded contribution weight for each site/modality. The gated representation is then processed by stacked selective state-space blocks and a regression head. The gate is trained jointly with the prediction objective; no test-participant statistics are used during training.
+
+\subsection{Training Objective}
+We optimize a robust regression loss over training windows,
+\begin{equation}
+    \mathcal{L}(\theta)=\frac{1}{N}\sum_{n=1}^{N}\ell\left(y_n,\hat{y}_n\right)+\lambda\mathcal{R}_{\mathrm{gate}},
+\end{equation}
+where $\ell$ is the implementation's regression loss and $\mathcal{R}_{\mathrm{gate}}$ regularizes unstable quality weights. All preprocessing statistics are fitted using the training participants only.
+
+\section{Experimental Protocol}
+\subsection{Participant-Wise Evaluation}
+The primary experiment uses 20-participant LOSO evaluation. For the computationally matched SOTA and ablation comparison, five held-out folds were used (test participants P1, P5, P9, P13, and P17), with a separate validation participant in each fold. Each method was trained for 15 epochs with seeds 11, 22, and 33. The comparison contains 120 completed runs (8 methods $\times$ 5 folds $\times$ 3 seeds).
+
+\subsection{Baselines and Ablations}
+The SOTA comparison includes ETCN, cross-attention, and KID-PPG implementations. Ablations include the full SiteMamba model, removal of the quality gate, removal of accelerometer input, a single-input/single-output Mamba-3 variant, and removal of site dropout. All variants use the same participant splits, seeds, and metrics.
+
+\subsection{Metrics and Statistics}
+We report MAE, RMSE, Pearson correlation, and bias. Seed results are averaged within each held-out fold before computing the mean and 95\% Student-$t$ confidence interval. Paired $t$-tests and Wilcoxon signed-rank tests compare the five fold-level results of SiteMamba with each baseline. Cohen's $d_z$ is reported as the paired effect size, with Benjamini--Hochberg correction across comparisons.
+
+\section{Results}
+\begin{table}[t]
+\caption{Five-fold SOTA and ablation summary. Values are fold-level means across three seeds; confidence intervals use five held-out folds.}
+\label{tab:summary}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Method & MAE & RMSE & Pearson $r$\\
+\midrule
+No accelerometer & 1.938 & 3.457 & 0.905\\
+Cross-attention & 2.030 & 2.957 & 0.930\\
+SISO-Mamba-3 & 2.212 & 4.096 & 0.872\\
+Full SiteMamba & 2.244 & 3.986 & 0.880\\
+No quality gate & 2.332 & 4.106 & 0.883\\
+KID-PPG & 2.379 & 3.557 & 0.915\\
+ETCN & 2.638 & 4.530 & 0.857\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overall Comparison}
+Table~\ref{tab:summary} shows that cross-attention is the strongest SOTA baseline in the matched five-fold comparison. Full SiteMamba remains competitive and outperforms ETCN and KID-PPG on mean MAE in this analysis. The no-accelerometer ablation obtains the lowest MAE, suggesting that the inertial channel may introduce dataset-specific noise; this result should not be interpreted as evidence that accelerometers are universally harmful.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig01_mae_ci}
+\caption{MAE comparison with fold-level uncertainty.}
+\label{fig:mae}
+\end{figure}
+
+\subsection{Statistical Tests}
+None of the paired comparisons against Full SiteMamba remains significant after false-discovery-rate correction. The five-fold sample provides useful exploratory evidence but limited inferential power; the full 20-participant LOSO analysis is therefore treated as the primary generalization result.
+
+\section{Dynamic and Explainability Analysis}
+We analyze gate weights across motion bins and sensor sites. The accompanying SHAP/LIME plots are gate-level surrogate explanations of the learned quality-weight behavior, not claims of raw waveform-level causal attribution. This distinction is important when interpreting explanations under correlated physiological channels.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig15_gate_motion_corr}
+\caption{Relationship between motion and quality-gate weights.}
+\label{fig:dynamic}
+\end{figure}
+
+\section{Discussion}
+Cross-attention performs strongly in the matched comparison, likely because it can directly align heterogeneous modalities at the current sequence scale. Mamba provides an efficient state-space alternative and remains competitive, while its relative benefit may become clearer for longer sequences or larger participant cohorts. The no-accelerometer result highlights the importance of reporting modality ablations rather than assuming that every auxiliary sensor improves generalization.
+
+\section{Limitations}
+The SOTA comparison uses five held-out participants to control cost, whereas the primary SiteMamba analysis uses 20-participant LOSO. The confidence intervals are consequently wide and the paired tests have only five statistical pairs. The study should be extended to additional cohorts and externally validated before clinical interpretation.
+
+\section{Conclusion}
+We introduced SiteMamba, a quality-aware multi-site Mamba model for subject-independent physiological signal estimation. The completed evaluation provides a reproducible participant-wise protocol, matched SOTA/ablation comparisons, uncertainty estimates, and dynamic explanations. Results support SiteMamba as a competitive model, while also showing that cross-attention and modality selection remain important alternatives.
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}
