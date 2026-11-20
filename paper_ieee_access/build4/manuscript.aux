@@ -1,0 +1,104 @@
+\relax 
+\citation{gu2024mamba}
+\citation{hochreiter1997lstm}
+\citation{vaswani2017attention}
+\citation{gu2024mamba}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-A}}Sequence Models for Physiological Signals}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {II-B}}Robust and Subject-Independent Estimation}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Method}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Problem Formulation}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Quality-Aware Multi-Site Mamba}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Training Objective}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}System Model: Formal Specification}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Data, Windows, and Subject Isolation}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Algorithmic Specification}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {1}{\ignorespaces Participant index construction}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {2}{\ignorespaces Leakage-safe LOSO split}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {3}{\ignorespaces Validation participant selection}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {4}{\ignorespaces Window extraction}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {5}{\ignorespaces Training-only normalization}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {6}{\ignorespaces Signal validity masking}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {7}{\ignorespaces Site embedding lookup}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {8}{\ignorespaces Quality feature computation}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {9}{\ignorespaces Quality gate inference}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {10}{\ignorespaces Gated multi-site fusion}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {11}{\ignorespaces Selective state-space scan}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {12}{\ignorespaces Residual Mamba block}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {13}{\ignorespaces Prediction head}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {14}{\ignorespaces One training epoch}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {15}{\ignorespaces Best-checkpoint selection}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {16}{\ignorespaces Held-out inference}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {17}{\ignorespaces Metric aggregation}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {18}{\ignorespaces Seed aggregation}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {19}{\ignorespaces Paired statistical analysis}}{3}{}\protected@file@percent }
+\@writefile{loa}{\contentsline {algorithm}{\numberline {20}{\ignorespaces Dynamic explanation export}}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Experimental Protocol}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Participant-Wise Evaluation}{3}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Primary full 20-participant LOSO performance. Confidence intervals are participant-level 95\% intervals.}}{4}{}\protected@file@percent }
+\newlabel{tab:loso-primary}{{I}{4}{}{table.1}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Five-fold SOTA and ablation summary. Values are fold-level means across three seeds; confidence intervals use five held-out folds.}}{4}{}\protected@file@percent }
+\newlabel{tab:summary}{{II}{4}{}{table.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Baselines and Ablations}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}Metrics and Statistics}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Results}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-A}}Primary 20-Participant LOSO Result}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-B}}Secondary Five-Fold SOTA and Ablation Comparison}{4}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces MAE comparison with fold-level uncertainty.}}{4}{}\protected@file@percent }
+\newlabel{fig:mae}{{1}{4}{}{figure.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {VI-C}}Statistical Tests}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Dynamic and Explainability Analysis}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Discussion}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IX}Limitations}{4}{}\protected@file@percent }
+\bibstyle{IEEEtran}
+\bibdata{references}
+\bibcite{gu2024mamba}{1}
+\bibcite{hochreiter1997lstm}{2}
+\bibcite{vaswani2017attention}{3}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Relationship between motion and quality-gate weights.}}{5}{}\protected@file@percent }
+\newlabel{fig:dynamic}{{2}{5}{}{figure.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {X}Conclusion}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix\nobreakspace  A: Complete Analysis Figures}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{References}{5}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Fold-level MAE comparison and confidence intervals.}}{6}{}\protected@file@percent }
+\newlabel{fig:all-mae}{{3}{6}{}{figure.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Fold-level RMSE comparison.}}{6}{}\protected@file@percent }
+\newlabel{fig:all-rmse}{{4}{6}{}{figure.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Fold-level Pearson correlation comparison.}}{7}{}\protected@file@percent }
+\newlabel{fig:all-pearson}{{5}{7}{}{figure.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Fold-by-method performance heatmap.}}{7}{}\protected@file@percent }
+\newlabel{fig:all-heatmap}{{6}{7}{}{figure.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Participant-level performance profiles.}}{8}{}\protected@file@percent }
+\newlabel{fig:all-profiles}{{7}{8}{}{figure.7}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Empirical cumulative distribution of absolute errors.}}{8}{}\protected@file@percent }
+\newlabel{fig:all-cdf}{{8}{8}{}{figure.8}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Observed versus predicted values.}}{9}{}\protected@file@percent }
+\newlabel{fig:all-truepred}{{9}{9}{}{figure.9}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Bland--Altman agreement analysis.}}{10}{}\protected@file@percent }
+\newlabel{fig:all-bland}{{10}{10}{}{figure.10}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Residual diagnostics.}}{10}{}\protected@file@percent }
+\newlabel{fig:all-residuals}{{11}{10}{}{figure.11}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Uncertainty calibration analysis.}}{11}{}\protected@file@percent }
+\newlabel{fig:all-calibration}{{12}{11}{}{figure.12}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Prediction-error coverage analysis.}}{11}{}\protected@file@percent }
+\newlabel{fig:all-coverage}{{13}{11}{}{figure.13}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces Learned site-weight distributions.}}{12}{}\protected@file@percent }
+\newlabel{fig:all-siteweights}{{14}{12}{}{figure.14}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {15}{\ignorespaces Gate-weight distributions across evaluation groups.}}{12}{}\protected@file@percent }
+\newlabel{fig:all-weightdist}{{15}{12}{}{figure.15}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {16}{\ignorespaces Motion-conditioned gate behaviour.}}{13}{}\protected@file@percent }
+\newlabel{fig:all-motiongate}{{16}{13}{}{figure.16}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {17}{\ignorespaces Gate--motion correlation analysis.}}{14}{}\protected@file@percent }
+\newlabel{fig:all-corr}{{17}{14}{}{figure.17}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {18}{\ignorespaces Performance across motion bins.}}{14}{}\protected@file@percent }
+\newlabel{fig:all-bins}{{18}{14}{}{figure.18}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {19}{\ignorespaces Fold-stability analysis.}}{15}{}\protected@file@percent }
+\newlabel{fig:all-stability}{{19}{15}{}{figure.19}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {20}{\ignorespaces Ablation comparison.}}{15}{}\protected@file@percent }
+\newlabel{fig:all-ablation}{{20}{15}{}{figure.20}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {21}{\ignorespaces SHAP surrogate explanation of gate-level features.}}{16}{}\protected@file@percent }
+\newlabel{fig:all-shap}{{21}{16}{}{figure.21}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {22}{\ignorespaces LIME surrogate explanation of gate-level features.}}{16}{}\protected@file@percent }
+\newlabel{fig:all-lime}{{22}{16}{}{figure.22}{}}
+\gdef \@abspage@last{16}
