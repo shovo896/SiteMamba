@@ -5,7 +5,7 @@
 \usepackage{placeins}
 \graphicspath{{figures/}}
 
-\title{SiteMamba: Quality-Aware Multi-Site State-Space Modeling for Subject-Independent Physiological Signal Estimation}
+\title{SiteMamba: Quality-Aware Multi-Site State-Space Modeling for Physiological Signal Estimation}
 
 \author{Author~Name,~\IEEEmembership{Member,~IEEE,}
 and~Coauthor~Name% 
@@ -15,7 +15,7 @@ and~Coauthor~Name%
 \maketitle
 
 \begin{abstract}
-Physiological estimators often appear accurate under window-level validation yet degrade on an unseen participant, where morphology, sensor contact, motion, and acquisition site jointly alter the observed waveform. We address this problem with SiteMamba, a quality-aware multi-site architecture that combines site-conditioned input representations, a validity-masked differentiable fusion gate, and a selective state-space temporal backbone. The primary evaluation is a complete 20-participant leave-one-subject-out (LOSO) experiment in which normalization, optimization, checkpoint selection, and uncertainty estimation exclude the test participant. SiteMamba achieves a participant-level mean absolute error (MAE) of 1.811 (95\% CI: 1.543--2.150), compared with 2.057 for Transformer, 2.069 for Mamba-2, 2.112 for LSTM, and 2.188 for CNN. Participant-paired tests support improvements over CNN, LSTM, and Transformer; the comparison with Mamba-2 is favourable but test dependent. A separate five-fold, three-seed study is used for controlled baseline and ablation analysis rather than as a substitute for the complete LOSO result. That study identifies cross-attention as competitive and shows that auxiliary sensing is not automatically beneficial. Residual, agreement, uncertainty, motion-conditioned gate, and surrogate analyses expose both model behaviour and failure modes. The evidence supports SiteMamba as a reproducible subject-independent estimator for the present cohort, while leaving external-device and external-cohort validity unresolved.
+Physiological estimators often appear accurate under window-level validation yet degrade on an unseen participant, where morphology, sensor contact, motion, and acquisition site jointly alter the observed waveform. We address this problem with SiteMamba, a quality-aware multi-site architecture that combines site-conditioned input representations, a validity-masked differentiable fusion gate, and a selective state-space temporal backbone. The primary evaluation is a 20-participant leave-one-subject-out (LOSO) experiment in which normalization, optimization, and checkpoint selection exclude the test participant. SiteMamba achieves a participant-level mean absolute error (MAE) of 1.811 (95\% CI: 1.543--2.150), compared with 2.057 for Transformer, 2.069 for Mamba-2, 2.112 for LSTM, and 2.188 for CNN. Participant-paired tests support improvements over CNN, LSTM, and Transformer; the comparison with Mamba-2 is favourable but test dependent. A separate five-fold, three-seed study is used for controlled baseline and ablation analysis rather than as a substitute for the primary LOSO result. That study identifies cross-attention as competitive and shows that auxiliary sensing is not automatically beneficial. Participant, distributional-error, motion-conditioned, and surrogate analyses expose model behaviour and failure modes. The evidence supports SiteMamba as a reproducible subject-independent estimator for the present cohort, while leaving external-device and external-cohort validity unresolved.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -23,22 +23,22 @@ physiological signal estimation, remote photoplethysmography, state-space model,
 \end{IEEEkeywords}
 
 \section{Introduction}
-\IEEEPARstart{P}{hysiological} sensing is moving from controlled acquisition toward unobtrusive, multi-sensor monitoring. Optical measurements are particularly attractive because they can capture cardiovascular dynamics without invasive instrumentation, but the measured waveform is not determined by physiology alone \cite{nie2024review,debnath2025review}. Contact, placement, skin--sensor coupling, motion, device response, and participant morphology all change the observation process. A model can therefore fit the training cohort accurately while learning relationships that do not transfer to a new person.
+\IEEEPARstart{P}{hysiological} sensing is moving from controlled acquisition toward unobtrusive, multi-sensor monitoring. Optical measurements are particularly attractive because they can capture cardiovascular dynamics without invasive instrumentation, but the measured waveform is not determined by physiology alone \cite{nie2024review,debnath2025review}. Sensor contact and placement, skin--sensor coupling, motion, device response, and participant morphology all change the observation process. A model can therefore fit the training cohort accurately while learning relationships that do not transfer to a new person.
 
 This problem contains three coupled forms of shift. \emph{Participant shift} changes morphology and baseline dynamics; \emph{site shift} changes the acquisition transfer function; and \emph{window-level quality shift} changes how much each branch should be trusted at a particular time. Treating every channel as equally reliable conflates these sources. Conversely, assigning a separate model to every site prevents statistical sharing and does not resolve participant shift. The desired model must share temporal structure across sites while retaining the ability to condition on acquisition context and observable quality.
 
-Evaluation is inseparable from this modeling objective. Overlapping windows from one participant are highly dependent. If they are randomly divided across training and test sets, the model is evaluated partly on a person it has already seen, and preprocessing statistics can transmit additional information across the split. We therefore define generalization at the participant level. In every primary fold, the held-out participant contributes neither normalization statistics, gradients, checkpoint decisions, nor calibration choices. This boundary is stricter than merely withholding test labels.
+The evaluation protocol must match this objective. Overlapping windows from the same participant are statistically dependent; a random window split would place person-specific morphology and acquisition conditions in both training and test sets. We therefore evaluate at the participant level. In every primary fold, the held-out participant contributes neither normalization statistics, gradients, checkpoint decisions, nor calibration choices.
 
-SiteMamba is designed around that boundary. Each synchronized branch is projected into a shared latent space and augmented with a site embedding. Observable validity, motion, and signal-quality descriptors parameterize a masked gate over branches. A residual fusion path prevents an erroneous gate value from irreversibly deleting the observation. The fused sequence is then processed by selective state-space blocks, which provide content-dependent temporal dynamics with linear sequence scaling \cite{gu2024mamba,dao2024ssm}. The architecture separates acquisition context, reliability modulation, and temporal modeling so that each component can be audited and ablated.
+SiteMamba is the name introduced in this work for the proposed site-aware Mamba architecture; it is not presented as a pre-existing standard model. ``Site'' denotes the four wearable acquisition locations in the released dataset (ring, earring, necklace, and watch), not an agent or a web/content-management source \cite{shao2026multisite}. Each synchronized site branch is projected into a shared latent space and augmented with a site embedding. Observable validity, motion, and signal-quality descriptors parameterize a masked gate over branches. A residual fusion path prevents an erroneous gate value from irreversibly deleting the observation. The fused sequence is then processed by Mamba selective state-space blocks, chosen because they provide content-dependent temporal dynamics with linear sequence scaling \cite{gu2024mamba,dao2024ssm}. The architecture separates acquisition context, reliability modulation, and temporal modeling so that each component can be audited and ablated.
 
-The empirical design follows a hierarchy of claims. The complete 20-participant LOSO experiment is the primary test of subject-independent accuracy. A smaller five-fold, three-seed experiment is secondary and is used to compare additional architectures and matched ablations under a controlled computational budget. Residual, agreement, uncertainty, motion, gate-distribution, and surrogate analyses are diagnostic: they explain where the aggregate result is stable and where it can fail, but they are not promoted to causal physiological evidence.
+The empirical design follows a hierarchy of claims. The 20-participant LOSO experiment is the primary test of subject-independent accuracy. A smaller five-fold, three-seed experiment is secondary and is used to compare additional architectures and matched ablations under a controlled computational budget. Participant, error-distribution, motion, fold-stability, and surrogate analyses are diagnostic: they explain where the aggregate result is stable and where it can fail, but they are not promoted to causal physiological evidence.
 
 The paper makes four contributions:
 \begin{enumerate}
     \item We formulate quality-aware multi-site fusion as a validity-masked simplex with a residual observation path and a selective state-space temporal model.
-    \item We evaluate subject-independent accuracy using complete 20-participant LOSO, participant-level confidence intervals, and matched statistical tests.
+    \item We evaluate subject-independent accuracy using 20-participant LOSO, participant-level confidence intervals, and matched statistical tests.
     \item We separate the primary generalization claim from a controlled five-fold study of convolutional, recurrent, attention, state-space, and ablated variants.
-    \item We connect equations, algorithms, implementation stages, and diagnostic evidence through reproducible gate, motion, residual, uncertainty, and explanation audits.
+    \item We connect equations, algorithms, implementation stages, and diagnostic evidence through reproducible gate, motion, error-distribution, stability, and explanation audits.
 \end{enumerate}
 
 \section{Related Work}
@@ -55,7 +55,7 @@ Recent wearable PPG studies address motion-artifact handling, representation lea
 SiteMamba separates three operations that are often merged: site identity is represented by an embedding, window reliability is represented by observable quality descriptors, and branch allocation is represented by a normalized gate. A residual path preserves direct evidence when the gate is imperfect. This decomposition makes the fusion mechanism testable: weight distributions expose collapse, motion bins expose context dependence, and ablations test whether each additional modality or regularizer improves the controlled experiment.
 
 \subsection{Evaluation Under Participant Shift}
-For wearable and physiological data, the participant---not the window---is the natural unit of generalization. Windows from one person share morphology, sensor placement, and recording conditions, so treating them as independent test samples produces narrow but misleading uncertainty. We therefore aggregate errors within the held-out participant and perform paired comparisons across participants. The complete LOSO result is reported first because it covers the full cohort. The five-fold study is explicitly secondary: it expands architectural coverage and supports ablation, but its smaller statistical unit cannot replace the primary evidence.
+For wearable and physiological data, the participant---not the window---is the natural unit of generalization. Windows from one person share morphology, sensor placement, and recording conditions, so treating them as independent test samples produces narrow but misleading uncertainty. We therefore aggregate errors within the held-out participant and perform paired comparisons across participants. The 20-participant LOSO result is reported first because it covers the full cohort. The five-fold study is explicitly secondary: it expands architectural coverage and supports ablation, but its smaller statistical unit cannot replace the primary evidence.
 
 This hierarchy also constrains interpretation. A statistically favourable within-cohort LOSO result does not establish cross-device, cross-institution, demographic, or clinical validity. Those settings introduce additional distribution shifts that require independent data. The manuscript therefore distinguishes observed performance, diagnostic model behaviour, and external validity rather than merging them into one claim.
 
@@ -73,212 +73,71 @@ The relevant literature answers three different questions that should not be con
 \toprule
 \textbf{Representative work} & \textbf{Original emphasis} & \textbf{Site/quality mechanism} & \textbf{Evaluation emphasis} & \textbf{Difference from SiteMamba}\\
 \midrule
-Contemporary PPG reviews \cite{nie2024review,debnath2025review} & Deep learning for optical physiological sensing & Heterogeneous data and validation remain central challenges & Heart-rate and PPG analysis & SiteMamba addresses subject-independent multi-site fusion with explicit uncertainty and audit outputs.\\
-Multi-site PPG fusion \cite{meier2024multisite} & Dynamic integration of signals across body sites & Signal-quality-aware combination & Robust wearable heart-rate estimation & SiteMamba models synchronized four-site sequences and evaluates complete participant-wise LOSO.\\
-Multi-site PPG dataset \cite{shao2026multisite} & In-the-wild multi-device PPG, acceleration, and ECG reference & Site and motion variability across emerging wearables & Dataset and baseline benchmarking & SiteMamba uses its released ECG-aligned windows with fold-isolated training and analysis.\\
+Contemporary PPG reviews \cite{nie2024review,debnath2025review} & Deep learning for optical physiological sensing & Heterogeneous data and validation remain central challenges & Heart-rate and PPG analysis & SiteMamba addresses subject-independent multi-site fusion with participant-level audit outputs.\\
+Multi-site PPG fusion \cite{meier2024multisite} & Dynamic integration of signals across body sites & Signal-quality-aware combination & Robust wearable heart-rate estimation & SiteMamba models synchronized four-site sequences and evaluates participant-wise LOSO.\\
+Multi-site PPG dataset \cite{shao2026multisite} & Multi-device PPG, acceleration, and ECG reference & Site and motion variability across wearable locations & Dataset and baseline benchmarking & SiteMamba uses its released ECG-aligned windows with fold-isolated training and analysis.\\
 Patch/temporal models \cite{nie2023patchtst,wu2023timesnet} & Patch-based and structured temporal representations & No task-specific multi-site quality design & Generic sequence modeling & Used as current temporal context; SiteMamba adds site embeddings and masked quality fusion.\\
 Transformer variants \cite{liu2024itransformer,wang2024timemixer,zeng2023transformers} & Global or multiscale temporal modeling & Fusion is external to the temporal operator & Generic sequence modeling & Used as current temporal context; SiteMamba retains a separate, auditable quality gate.\\
 Mamba and Mamba-2 \cite{gu2024mamba,dao2024ssm} & Input-dependent state-space sequence modeling & No task-specific multi-site quality design & General sequence modeling & SiteMamba adopts the selective-state principle but adds site embeddings, masked quality fusion, and participant-level diagnostics.\\
-\textbf{SiteMamba (ours)} & \textbf{Subject-independent physiological estimation} & \textbf{Site embedding, validity mask, quality simplex, residual fusion} & \textbf{Complete 20-participant LOSO plus controlled secondary study} & \textbf{Jointly exposes temporal modeling, acquisition context, quality modulation, and held-out-participant evaluation in one pipeline.}\\
+\textbf{SiteMamba (ours)} & \textbf{Subject-independent physiological estimation} & \textbf{Site embedding, validity mask, quality simplex, residual fusion} & \textbf{20-participant LOSO plus controlled secondary study} & \textbf{Jointly exposes temporal modeling, acquisition context, quality modulation, and held-out-participant evaluation in one pipeline.}\\
 \bottomrule
 \end{tabularx}
 \end{table*}
 
 \section{Method}
 \subsection{Problem Formulation}
-For participant $p$, let $x_p\in\mathbb{R}^{T\times C}$ denote a synchronized window of optical and inertial channels, and let $y_p\in\mathbb{R}^{T\times d}$ denote the target. The model predicts
+For participant \(p\), the released dataset provides \(S=4\) synchronized acquisition-site branches: ring, earring, necklace, and watch \cite{shao2026multisite}. Branch \(s\in\{1,\ldots,S\}\) is a multichannel optical/inertial window
 \begin{equation}
-    \hat y_p=f_\theta(x_p,s_p,q_p),
+    \mathbf{X}_{p}^{(s)}\in\mathbb{R}^{T\times C_s},
 \end{equation}
-where $s_p$ is the sensor-site identifier and $q_p$ contains window-level quality and motion descriptors. No window from the test participant is used to estimate training statistics.
+where \(T\) is the number of samples and \(C_s\) is the number of sensor channels at site \(s\). The ECG-aligned heart-rate reference is the scalar \(y_p\in\mathbb{R}\). The model predicts
+\begin{equation}
+    \hat y_p=f_{\boldsymbol{\theta}}\!\left(
+    \{\mathbf{X}_{p}^{(s)}\}_{s=1}^{S},
+    \{\mathbf{q}_{p}^{(s)}\}_{s=1}^{S}\right),
+    \label{eq:problem}
+\end{equation}
+where \(\mathbf{q}_{p}^{(s)}\in\mathbb{R}^{4}\) contains observed validity, motion, temporal-variation, and signal-quality descriptors. The term multi-site therefore refers to multiple wearable acquisition locations; the inputs are released sensor recordings rather than data collected from the web or a content-management system.
 
-\subsection{Quality-Aware Multi-Site Fusion}
-The input projection and site embedding produce a latent representation
-\begin{equation}
-    h_{p,t}=W_x\,\mathrm{norm}(x_{p,t})+E_s\,\mathrm{onehot}(s_p)+b_x.
-\end{equation}
-Quality descriptors are mapped to a bounded site weight,
-\begin{equation}
-    g_p=\mathrm{softmax}(W_g\,\phi_q(q_p)+b_g),
-\end{equation}
-and the site features are fused as
-\begin{equation}
-    \tilde h_{p,t}=h_{p,t}+\sum_{s=1}^{S}g_{p,s}h_{p,t,s}.
-\end{equation}
-This gate is a learned weighting mechanism, not a causal explanation of the physiology. The SHAP and LIME figures in this paper are therefore described as gate-level surrogate explanations.
+\subsection{Architecture Overview}
+Figure~\ref{fig:architecture} shows the single end-to-end definition used throughout this paper. Training-fold statistics first normalize each synchronized branch. A branch-specific projection and learned site embedding map heterogeneous channels to a shared latent width. A validity-masked quality gate assigns nonnegative site weights, and a residual path preserves direct sensor evidence. The fused sequence is then processed by selective state-space blocks and a regression head. Mamba is used specifically as the temporal state-space backbone; SiteMamba denotes the proposed combination of that backbone with site conditioning and quality-aware fusion.
 
-\subsection{End-to-End Data Flow}
-The system is deliberately organized as a sequence of deterministic stages. First, synchronized optical and inertial channels are divided into fixed-length windows. Second, normalization constants are estimated on the training participants of the current fold and reused unchanged for validation and test windows. Third, the normalized channels are projected into a common latent width. The site identifier is represented by a learned embedding and added to this projection; it is not used as a label or a shortcut to the target. Fourth, quality descriptors and motion statistics are passed through a small gate network. Finally, the gated sequence is processed by the state-space backbone and a regression head.
+\begin{figure*}[t]
+\centering
+\setlength{\fboxsep}{5pt}
+\small
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Synchronized\\PPG and inertial\\site branches}}
+\(\longrightarrow\)
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Fold-isolated\\normalization\\and masking}}
+\(\longrightarrow\)
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Site projection\\and quality\\descriptors}}
+\(\longrightarrow\)
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Masked gate\\and residual\\fusion}}
+\(\longrightarrow\)
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Selective SSM\\blocks and\\HR regression}}
+\caption{End-to-end SiteMamba architecture. All normalization and learned parameters are estimated without the held-out participant. The site gate uses only descriptors observed in the current window.}
+\label{fig:architecture}
+\end{figure*}
 
-This ordering matters for leakage control. A test participant can affect neither the normalization constants nor the learned gate parameters. At inference time the gate is only a deterministic function of the held-out window and its recorded site identifier.
-
-\subsection{Complete System Model}
-The complete system is organized as four auditable modules: fold-isolated preprocessing, site-aware representation, quality-conditioned fusion, and selective temporal prediction. Let the synchronized input for participant $p$ contain $S$ sensor or acquisition-site branches,
-\begin{equation}
-    x_p=\{x_p^{(1)},\ldots,x_p^{(S)}\},\qquad
-    x_p^{(s)}\in\mathbb{R}^{T\times C_s}.
-\end{equation}
-The branches share a temporal index but may have different channel counts. A validity mask $m_{p,t}^{(s)}$ records whether branch $s$ contains a usable observation at time $t$. It is used to prevent invalid values from entering the representation and is never treated as a prediction target.
-
-For LOSO fold $k$, channel statistics are estimated only from the training participants $\mathcal P_{\mathrm{tr}}^{(k)}$:
-\begin{align}
-    \mu_c^{(k)}
-    &=\frac{1}{N_c^{(k)}}\sum_{p\in\mathcal P_{\mathrm{tr}}^{(k)}}\sum_t x_{p,t,c},\\
-    \sigma_c^{(k)}
-    &=\sqrt{\frac{1}{N_c^{(k)}}\sum_{p,t}(x_{p,t,c}-\mu_c^{(k)})^2}.
-\end{align}
-Validation and test windows are transformed with this frozen pair,
-\begin{equation}
-    \bar x_{p,t,c}^{(k)}
-    =m_{p,t,c}\frac{x_{p,t,c}-\mu_c^{(k)}}{\sigma_c^{(k)}+\epsilon}.
-\end{equation}
-The explicit fold index makes the leakage boundary visible: the held-out participant cannot alter normalization, feature construction, or checkpoint selection.
-
-\subsection{Multi-Branch Site Representation}
-Each branch is projected to a common latent width $d$ and combined with a learned site embedding:
-\begin{equation}
-    r_{p,t}^{(s)}
-    =\mathrm{LN}\!\left(W_x^{(s)}\bar x_{p,t}^{(s)}
-    +b_x^{(s)}+e_s\right).
-\end{equation}
-The branch-specific projection accommodates heterogeneous input dimensions, while the shared latent width permits evidence to be fused and processed by one temporal backbone. The embedding $e_s$ represents systematic acquisition context; it does not select a separate participant-specific model. This distinction allows information sharing across sites and prevents the number of temporal models from growing with $S$.
-
-The window-level quality vector for branch $s$ is written as
-\begin{equation}
-    q_p^{(s)}=
-    [v_p^{(s)},a_p^{(s)},\Delta_p^{(s)},\eta_p^{(s)}],
-\end{equation}
-where $v$ is the valid-sample fraction, $a$ summarizes motion amplitude, $\Delta$ describes local variation, and $\eta$ denotes the signal-quality descriptor available to the implemented pipeline. These are observable window properties, not estimates of the target.
-
-\subsection{Masked Quality Gate and Residual Fusion}
-The gate maps each quality vector to a branch logit and masks unavailable branches before normalization:
-\begin{align}
-    \alpha_{p,s}
-    &=u_s^\top\rho(W_q q_p^{(s)}+b_q)+c_s,\\
-    g_{p,s}
-    &=\frac{m_{p,s}\exp(\alpha_{p,s})}
-    {\sum_{j=1}^{S}m_{p,j}\exp(\alpha_{p,j})+\epsilon}.
-\end{align}
-Thus an unavailable branch cannot receive positive mass, while available branches compete on a common simplex. The quality-weighted feature and its residual path are
-\begin{align}
-    u_{p,t}&=\sum_{s=1}^{S}g_{p,s}r_{p,t}^{(s)},\\
-    \tilde u_{p,t}
-    &=u_{p,t}+W_r\,\mathrm{concat}_{s}(r_{p,t}^{(s)}).
-\end{align}
-The residual projection prevents the gate from becoming an irreversible information bottleneck. If a gate weight is imperfect, the temporal backbone can still recover evidence from the projected observations.
-
-\subsection{Selective Temporal Blocks}
-Let $h_{p,t}^{(\ell)}$ denote the input to selective state-space block $\ell$. Content and control streams are first formed as
-\begin{equation}
-    c_{p,t}^{(\ell)}=W_c^{(\ell)}h_{p,t}^{(\ell-1)},\qquad
-    d_{p,t}^{(\ell)}=W_d^{(\ell)}h_{p,t}^{(\ell-1)}.
-\end{equation}
-The control stream parameterizes an input-dependent discretization, while the content stream carries the candidate signal:
-\begin{align}
-    z_{p,t}^{(\ell)}
-    &=\bar A_{p,t}^{(\ell)}z_{p,t-1}^{(\ell)}
-      +\bar B_{p,t}^{(\ell)}c_{p,t}^{(\ell)},\\
-    o_{p,t}^{(\ell)}
-    &=C_{p,t}^{(\ell)}z_{p,t}^{(\ell)}
-      +D^{(\ell)}c_{p,t}^{(\ell)}.
-\end{align}
-The block output uses a gated residual update,
-\begin{equation}
-    h_{p,t}^{(\ell)}
-    =h_{p,t}^{(\ell-1)}
-    +W_o^{(\ell)}
-    [o_{p,t}^{(\ell)}\odot\sigma(d_{p,t}^{(\ell)})].
-\end{equation}
-The selective scan is linear in sequence length and therefore avoids constructing the quadratic pairwise interaction matrix required by full attention. This computational motivation does not imply empirical superiority; the matched comparisons determine whether the backbone improves prediction for the present data.
-
-\subsection{Output Mapping and Inference}
-After the final block, a validity-aware temporal summary is computed:
-\begin{equation}
-    \bar h_p=
-    \frac{\sum_t m_{p,t}h_{p,t}^{(L)}}
-    {\sum_t m_{p,t}+\epsilon},\qquad
-    \hat y_p=W_{\mathrm{pred}}\bar h_p+b_{\mathrm{pred}}.
-\end{equation}
-For a sequence-valued target, the same prediction head is applied at every valid time step instead of pooling. Training minimizes
-\begin{equation}
-    \mathcal L_{\mathrm{total}}
-    =\mathcal L_{\mathrm{reg}}
-    +\lambda_g\mathcal L_{\mathrm{gate}}
-    +\lambda_w\|\theta\|_2^2,
-\end{equation}
-where the regression loss is evaluated only on valid targets and the gate term discourages unstable concentration. Hyperparameters, early stopping, and the selected checkpoint depend only on the training and validation participants. At inference, stored fold statistics are reused, the gate is evaluated once per window, and the selective scan predicts without participant-specific adaptation.
-
-\subsection{Model Audit and Expected Failure Modes}
-The architecture assigns distinct roles to its components. Site embeddings model repeatable acquisition differences, the gate responds to window-level reliability, and the state-space blocks model temporal dependence. This separation makes the ablations interpretable: removing the site embedding tests acquisition context, removing the gate tests adaptive reliability weighting, and replacing the backbone tests selective temporal recurrence.
-
-Three failure modes remain important. First, the gate may collapse onto one branch. Second, a site embedding may overfit device identity. Third, a high-capacity backbone may memorize participant morphology. Participant-wise splitting limits the third risk, while site-weight distributions, motion bins, fold stability, and ablation figures expose the first two. The result figures are therefore part of model verification: they test whether aggregate accuracy is accompanied by stable participant behaviour, calibrated uncertainty, non-degenerate fusion weights, and structured residuals.
-
-\subsection{Site-Conditioned Representation}
-Let $S$ denote the number of instrument/site categories and $d$ the latent width. For window $p$, the site branch is
-\begin{equation}
-    e_p=E_s\,\mathrm{onehot}(s_p),\qquad h^{(0)}_{p,t}=W_xx_{p,t}+e_p+b_x.
-\end{equation}
-The embedding provides a compact representation of systematic site differences while the temporal input remains available at every time step. This design is preferable to training a separate network per site because all sites share the temporal parameters and the number of learned site parameters is small.
-
-\subsection{Quality Gate}
-The gate receives descriptors such as signal validity, motion magnitude, and window-level quality statistics. Its logits and normalized weights are
-\begin{equation}
-    a_p=W_2\,\rho(W_1q_p+b_1)+b_2,\qquad
-    g_p=\mathrm{softmax}(a_p).
-\end{equation}
-The fused temporal feature is
-\begin{equation}
-    \tilde h_{p,t}=h^{(0)}_{p,t}+\sum_{s=1}^{S}g_{p,s}h^{(0)}_{p,t,s}.
-\end{equation}
-The residual term prevents a low gate value from deleting the entire observation. The gate is regularized only through the training objective; no hand-written motion threshold is used to decide whether a sample is valid.
-
-\subsection{Selective State-Space Backbone}
-The fused sequence is processed by selective state-space blocks. A compact continuous-time form is
-\begin{equation}
-    \dot z(t)=Az(t)+B\tilde h(t),\qquad o(t)=Cz(t)+D\tilde h(t),
-\end{equation}
-with input-dependent discretization $\bar A_t,\bar B_t$ and recurrence
-\begin{equation}
-    z_t=\bar A_tz_{t-1}+\bar B_t\tilde h_t,\qquad o_t=Cz_t+D\tilde h_t.
-\end{equation}
-Residual normalization and a prediction head produce $\hat y_p$. The training objective is
-\begin{equation}
-    \mathcal{L}=\frac{1}{N}\sum_{n=1}^{N}\ell(y_n,\hat y_n)+\lambda_g\|g\|_2^2,
-\end{equation}
-where the first term is the implemented regression loss and the second discourages unstable gate magnitudes.
-
-\subsection{Prediction and Optimization}
-The final state is mapped to the target with a linear prediction head. During training, gradients pass through the input projection, site embedding, gate, state-space scan, and prediction head. The best checkpoint is selected using validation MAE within the current participant fold. The test participant is evaluated once after checkpoint selection. This procedure prevents test-window performance from influencing early stopping or model selection.
-
-\subsection{Complete Mathematical Specification}
-This subsection writes the full system as a sequence of explicit transformations. The purpose is not to introduce a second model, but to make every data boundary, learned mapping, and evaluation operation traceable. Equations~\eqref{eq:sample-time}--\eqref{eq:checkpoint-rule} continue the system model from acquisition to checkpoint selection.
+\subsection{Mathematical Definition}
+This subsection defines the architecture in Fig.~\ref{fig:architecture} without introducing an alternative formulation. Bold lowercase symbols denote vectors, bold uppercase symbols denote matrices, and unbolded symbols denote scalars.
 
 \subsubsection{Sampling, Windowing, and Synchronization}
-For sampling frequency $f_s$, the discrete acquisition time is
-\begin{equation}
-    t_n=\frac{n}{f_s}.
-    \label{eq:sample-time}
-\end{equation}
+For sampling frequency $f_s$, sample $n$ is acquired at
+$t_n=n/f_s$.
 The multichannel record of participant $p$ is
 \begin{equation}
-    X_p=[x_{p,1},x_{p,2},\ldots,x_{p,N_p}]^\top.
+    \mathbf{X}_p=[\mathbf{x}_{p,1},\mathbf{x}_{p,2},\ldots,\mathbf{x}_{p,N_p}]^\top.
     \label{eq:participant-record}
 \end{equation}
 A window beginning at index $b$ is
 \begin{equation}
-    X_{p,b}^{(w)}=X_p[b:b+T-1].
+    \mathbf{X}_{p,b}^{(w)}=\mathbf{X}_p[b:b+T-1].
     \label{eq:window}
 \end{equation}
-Successive windows use stride
-\begin{equation}
-    b_j=1+(j-1)H.
-    \label{eq:stride}
-\end{equation}
-The $s$th synchronized branch is represented by
-\begin{equation}
-    X_{p,b}^{(w,s)}\in\mathbb{R}^{T\times C_s}.
-    \label{eq:branch-window}
-\end{equation}
+Successive windows begin at $b_j=1+(j-1)H$, where $H$ is the
+stride. The $s$th synchronized branch is
+$\mathbf{X}_{p,b}^{(w,s)}\in\mathbb{R}^{T\times C_s}$.
 Sample validity is encoded as
 \begin{equation}
     m_{p,t,c}^{(s)}=\mathbb{I}[x_{p,t,c}^{(s)}\ \text{is observed}].
@@ -287,12 +146,13 @@ Sample validity is encoded as
 The relative clock offset of branch $s$ is
 \begin{equation}
     \tau_p^{(s)}=\arg\max_{\tau}\operatorname{corr}
-    (r_p^{(1)}(t),r_p^{(s)}(t+\tau)).
+    (\mathbf{r}_p^{(1)}(t),\mathbf{r}_p^{(s)}(t+\tau)).
     \label{eq:clock-offset}
 \end{equation}
 Alignment maps every branch to the common clock,
 \begin{equation}
-    \tilde x_{p,t}^{(s)}=x_p^{(s)}(t+\tau_p^{(s)}).
+    \tilde{\mathbf{x}}_{p,t}^{(s)}
+    =\mathbf{x}_p^{(s)}(t+\tau_p^{(s)}).
     \label{eq:aligned-signal}
 \end{equation}
 Unavailable samples are zero-filled only after masking,
@@ -341,19 +201,19 @@ Window-level motion energy is
 Local temporal variation is
 \begin{equation}
     V_p^{(s)}=\frac{1}{T-1}\sum_{t=2}^{T}
-    \|x_{p,t}^{(s)}-x_{p,t-1}^{(s)}\|_2.
+    \|\mathbf{x}_{p,t}^{(s)}-\mathbf{x}_{p,t-1}^{(s)}\|_2.
     \label{eq:local-variation}
 \end{equation}
 A generic signal-quality ratio is
 \begin{equation}
     Q_p^{(s)}=\frac{\operatorname{Var}(\mathcal B_{\mathrm{sig}}
-    x_p^{(s)})}
-    {\operatorname{Var}(\mathcal B_{\mathrm{noise}}x_p^{(s)})+\epsilon}.
+    \mathbf{x}_p^{(s)})}
+    {\operatorname{Var}(\mathcal B_{\mathrm{noise}}\mathbf{x}_p^{(s)})+\epsilon}.
     \label{eq:quality-ratio}
 \end{equation}
 The branch quality vector becomes
 \begin{equation}
-    q_p^{(s)}=[\kappa_p^{(s)},E_p^{\mathrm{mot}},
+    \mathbf{q}_p^{(s)}=[\kappa_p^{(s)},E_p^{\mathrm{mot}},
     V_p^{(s)},Q_p^{(s)}]^\top.
     \label{eq:quality-vector}
 \end{equation}
@@ -372,42 +232,48 @@ A branch is eligible for fusion when
 \subsubsection{Site Representation and Quality-Aware Fusion}
 The categorical site vector is
 \begin{equation*}
-    c_s=\operatorname{onehot}(s)\in\{0,1\}^{S}.
+    \mathbf{c}_s=\operatorname{onehot}(s)\in\{0,1\}^{S}.
 \end{equation*}
 Its learned embedding is
 \begin{equation}
-    e_s=E_sc_s.
+    \mathbf{e}_s=\mathbf{E}_s\mathbf{c}_s.
     \label{eq:site-embedding-full}
 \end{equation}
 The branch projection is
 \begin{equation}
-    u_{p,t}^{(s)}=W_x^{(s)}\bar x_{p,t}^{(s)}+b_x^{(s)}.
+    \mathbf{u}_{p,t}^{(s)}
+    =\mathbf{W}_x^{(s)}\bar{\mathbf{x}}_{p,t}^{(s)}
+    +\mathbf{b}_x^{(s)}.
     \label{eq:branch-projection}
 \end{equation}
 Site-conditioned tokens are
 \begin{equation}
-    r_{p,t}^{(s)}=\operatorname{LN}(u_{p,t}^{(s)}+e_s).
+    \mathbf{r}_{p,t}^{(s)}
+    =\operatorname{LN}(\mathbf{u}_{p,t}^{(s)}+\mathbf{e}_s).
     \label{eq:site-token}
 \end{equation}
 Invalid tokens are suppressed by
 \begin{equation}
-    \hat r_{p,t}^{(s)}=v_p^{(s)}r_{p,t}^{(s)}.
+    \hat{\mathbf{r}}_{p,t}^{(s)}
+    =v_p^{(s)}\mathbf{r}_{p,t}^{(s)}.
     \label{eq:valid-token}
 \end{equation}
 The branch summary is
 \begin{equation}
-    \bar r_p^{(s)}=\frac{\sum_t m_{p,t}^{(s)}\hat r_{p,t}^{(s)}}
+    \bar{\mathbf{r}}_p^{(s)}
+    =\frac{\sum_t m_{p,t}^{(s)}\hat{\mathbf{r}}_{p,t}^{(s)}}
     {\sum_t m_{p,t}^{(s)}+\epsilon}.
     \label{eq:branch-summary}
 \end{equation}
 The hidden quality state is
 \begin{equation}
-    h_{q,p}^{(s)}=\rho(W_qq_p^{(s)}+b_q).
+    \mathbf{h}_{q,p}^{(s)}
+    =\rho(\mathbf{W}_q\mathbf{q}_p^{(s)}+\mathbf{b}_q).
     \label{eq:quality-hidden}
 \end{equation}
 The unmasked gate logit is
 \begin{equation}
-    \alpha_{p,s}=w_g^\top h_{q,p}^{(s)}+b_{g,s}.
+    \alpha_{p,s}=\mathbf{w}_g^\top\mathbf{h}_{q,p}^{(s)}+b_{g,s}.
     \label{eq:gate-logit}
 \end{equation}
 The masked logit is
@@ -427,86 +293,95 @@ Their simplex constraint is
 \end{equation*}
 Gate concentration is summarized by entropy,
 \begin{equation}
-    H(g_p)=-\sum_{s=1}^{S}g_{p,s}\log(g_{p,s}+\epsilon).
+    H(\mathbf{g}_p)=-\sum_{s=1}^{S}g_{p,s}\log(g_{p,s}+\epsilon).
     \label{eq:gate-entropy}
 \end{equation}
 The weighted fusion token is
 \begin{equation}
-    f_{p,t}=\sum_{s=1}^{S}g_{p,s}\hat r_{p,t}^{(s)}.
+    \mathbf{f}_{p,t}=\sum_{s=1}^{S}g_{p,s}\hat{\mathbf{r}}_{p,t}^{(s)}.
     \label{eq:weighted-fusion}
 \end{equation}
 The residual multi-branch path is
 \begin{equation}
-    r_{p,t}^{\mathrm{res}}=
-    W_r\operatorname{concat}_{s=1}^{S}(\hat r_{p,t}^{(s)}).
+    \mathbf{r}_{p,t}^{\mathrm{res}}=
+    \mathbf{W}_r\operatorname{concat}_{s=1}^{S}
+    (\hat{\mathbf{r}}_{p,t}^{(s)}).
     \label{eq:residual-branch}
 \end{equation}
 The complete fused input is
 \begin{equation}
-    h_{p,t}^{(0)}=\operatorname{LN}(f_{p,t}+r_{p,t}^{\mathrm{res}}).
+    \mathbf{h}_{p,t}^{(0)}
+    =\operatorname{LN}(\mathbf{f}_{p,t}+\mathbf{r}_{p,t}^{\mathrm{res}}).
     \label{eq:fused-input}
 \end{equation}
 During training, site dropout uses
 \begin{equation}
-    \breve h_{p,t}^{(s)}=\frac{\delta_{p,s}}{1-\pi_s}
-    \hat r_{p,t}^{(s)},\quad\delta_{p,s}\sim\operatorname{Bernoulli}(1-\pi_s).
+    \breve{\mathbf{h}}_{p,t}^{(s)}=\frac{\delta_{p,s}}{1-\pi_s}
+    \hat{\mathbf{r}}_{p,t}^{(s)},\quad
+    \delta_{p,s}\sim\operatorname{Bernoulli}(1-\pi_s).
     \label{eq:site-dropout}
 \end{equation}
 
 \subsubsection{Selective State-Space Dynamics}
 The positive step size at block $\ell$ is
 \begin{equation}
-    \Delta_{p,t}^{(\ell)}
-    =\operatorname{softplus}(W_\Delta^{(\ell)}h_{p,t}^{(\ell-1)}+b_\Delta^{(\ell)}).
+    \boldsymbol{\Delta}_{p,t}^{(\ell)}
+    =\operatorname{softplus}(\mathbf{W}_\Delta^{(\ell)}
+    \mathbf{h}_{p,t}^{(\ell-1)}+\mathbf{b}_\Delta^{(\ell)}).
     \label{eq:step-size}
 \end{equation}
 The discretized transition is
 \begin{equation}
-    \bar A_{p,t}^{(\ell)}
-    =\exp(\Delta_{p,t}^{(\ell)}A^{(\ell)}).
+    \bar{\mathbf{A}}_{p,t}^{(\ell)}
+    =\exp(\operatorname{diag}(\boldsymbol{\Delta}_{p,t}^{(\ell)})
+    \mathbf{A}^{(\ell)}).
     \label{eq:discrete-a}
 \end{equation}
 The discretized input operator is
 \begin{equation}
-    \bar B_{p,t}^{(\ell)}
-    =\int_{0}^{\Delta_{p,t}^{(\ell)}}
-    \exp(\tau A^{(\ell)})B_{p,t}^{(\ell)}\,d\tau.
+    \bar{\mathbf{B}}_{p,t}^{(\ell)}
+    =\bigl(\bar{\mathbf{A}}_{p,t}^{(\ell)}-\mathbf{I}\bigr)
+    (\mathbf{A}^{(\ell)})^{-1}\mathbf{B}_{p,t}^{(\ell)}.
     \label{eq:discrete-b}
 \end{equation}
 The latent state update is
 \begin{equation}
-    z_{p,t}^{(\ell)}
-    =\bar A_{p,t}^{(\ell)}z_{p,t-1}^{(\ell)}
-    +\bar B_{p,t}^{(\ell)}h_{p,t}^{(\ell-1)}.
+    \mathbf{z}_{p,t}^{(\ell)}
+    =\bar{\mathbf{A}}_{p,t}^{(\ell)}\mathbf{z}_{p,t-1}^{(\ell)}
+    +\bar{\mathbf{B}}_{p,t}^{(\ell)}\mathbf{h}_{p,t}^{(\ell-1)}.
     \label{eq:ssm-recurrence-full}
 \end{equation}
 The state-space output is
 \begin{equation}
-    o_{p,t}^{(\ell)}
-    =C_{p,t}^{(\ell)}z_{p,t}^{(\ell)}
-    +D^{(\ell)}h_{p,t}^{(\ell-1)}.
+    \mathbf{o}_{p,t}^{(\ell)}
+    =\mathbf{C}_{p,t}^{(\ell)}\mathbf{z}_{p,t}^{(\ell)}
+    +\mathbf{D}^{(\ell)}\mathbf{h}_{p,t}^{(\ell-1)}.
     \label{eq:ssm-output-full}
 \end{equation}
 The content-dependent control is
 \begin{equation}
-    d_{p,t}^{(\ell)}
-    =\sigma(W_d^{(\ell)}h_{p,t}^{(\ell-1)}+b_d^{(\ell)}).
+    \mathbf{d}_{p,t}^{(\ell)}
+    =\sigma(\mathbf{W}_d^{(\ell)}\mathbf{h}_{p,t}^{(\ell-1)}
+    +\mathbf{b}_d^{(\ell)}).
     \label{eq:ssm-control}
 \end{equation}
 The gated block output is
 \begin{equation}
-    \tilde o_{p,t}^{(\ell)}=o_{p,t}^{(\ell)}\odot d_{p,t}^{(\ell)}.
+    \tilde{\mathbf{o}}_{p,t}^{(\ell)}
+    =\mathbf{o}_{p,t}^{(\ell)}\odot\mathbf{d}_{p,t}^{(\ell)}.
     \label{eq:gated-output}
 \end{equation}
 Residual propagation gives
 \begin{equation}
-    h_{p,t}^{(\ell)}
-    =h_{p,t}^{(\ell-1)}+W_o^{(\ell)}\tilde o_{p,t}^{(\ell)}.
+    \mathbf{h}_{p,t}^{(\ell)}
+    =\mathbf{h}_{p,t}^{(\ell-1)}
+    +\mathbf{W}_o^{(\ell)}\tilde{\mathbf{o}}_{p,t}^{(\ell)}.
     \label{eq:block-residual}
 \end{equation}
 The next block receives
 \begin{equation}
-    \check h_{p,t}^{(\ell)}=\operatorname{LN}(h_{p,t}^{(\ell)}).
+    \check{\mathbf{h}}_{p,t}^{(\ell)}
+    =\operatorname{LN}(\mathbf{h}_{p,t}^{(\ell)}).
     \label{eq:block-normalization}
 \end{equation}
 The scan cost grows as
@@ -518,16 +393,17 @@ The scan cost grows as
 \subsubsection{Prediction, Optimization, and Selection}
 Validity-aware pooling is
 \begin{equation}
-    \bar h_p=\frac{\sum_t m_{p,t}h_{p,t}^{(L)}}
+    \bar{\mathbf{h}}_p=\frac{\sum_t m_{p,t}\mathbf{h}_{p,t}^{(L)}}
     {\sum_t m_{p,t}+\epsilon}.
     \label{eq:valid-pooling}
 \end{equation}
 The regression output is
 \begin{equation}
-    \hat y_p=W_{\mathrm{pred}}\bar h_p+b_{\mathrm{pred}}.
+    \hat y_p=\mathbf{W}_{\mathrm{pred}}\bar{\mathbf{h}}_p+b_{\mathrm{pred}},
     \label{eq:regression-output}
 \end{equation}
-Window error is
+where \(\mathbf{W}_{\mathrm{pred}}\in\mathbb{R}^{1\times d}\) and
+\(b_{\mathrm{pred}}\in\mathbb{R}\). Window error is
 \begin{equation}
     e_p=y_p-\hat y_p.
     \label{eq:window-error}
@@ -556,7 +432,8 @@ Gate regularization is
 \end{equation}
 Parameter regularization is
 \begin{equation}
-    \mathcal L_{\mathrm{weight}}=\sum_{\theta_i\in\theta}\theta_i^2.
+    \mathcal L_{\mathrm{weight}}
+    =\sum_{\theta_i\in\boldsymbol{\theta}}\theta_i^2.
     \label{eq:weight-regularization}
 \end{equation}
 The optimized objective is
@@ -576,17 +453,17 @@ Finally, validation-only checkpoint selection is
 
 \begin{table*}[t]
 \centering
-\caption{Notation and information boundary of the complete system model.}
+\caption{Notation and information boundary of the system model.}
 \label{tab:system-notation}
 \begin{tabular}{p{0.13\textwidth}p{0.27\textwidth}p{0.25\textwidth}p{0.25\textwidth}}
 \toprule
 Symbol & Role & Estimated from & Frozen for held-out participant?\\
 \midrule
 $\mu_c^{(k)},s_c^{(k)}$ & Channel normalization statistics & Training participants in fold $k$ & Yes\\
-$q_p^{(s)}$ & Window quality and motion descriptors & Current observed window & Deterministic at inference\\
-$e_s$ & Learned site embedding & Training/validation optimization & Yes\\
+$\mathbf{q}_p^{(s)}$ & Window quality and motion descriptors & Current observed window & Deterministic at inference\\
+$\mathbf{e}_s$ & Learned site embedding & Training/validation optimization & Yes\\
 $g_{p,s}$ & Quality-conditioned site weight & Current window and trained gate & Recomputed without adaptation\\
-$A,B,C,D$ & State-space dynamics & Training/validation optimization & Yes\\
+$\mathbf{A},\mathbf{B},\mathbf{C},\mathbf{D}$ & State-space dynamics & Training/validation optimization & Yes\\
 $e^\star$ & Selected checkpoint & Validation participant only & Yes\\
 \bottomrule
 \end{tabular}
@@ -601,9 +478,8 @@ $e^\star$ & Selected checkpoint & Validation participant only & Yes\\
 Stage & Primary audit output & Evidence shown in Results\\
 \midrule
 Fold isolation & Participant-level errors and fold stability & Figs.~\ref{fig:primary-mae}, \ref{fig:metric-participant-results}, and \ref{fig:stability-ablation}\\
-Quality gate & Site weights, motion response, and weight distributions & Figs.~\ref{fig:dynamic}, \ref{fig:weight-results}, and \ref{fig:motion-results}\\
-Temporal predictor & MAE, RMSE, correlation, and residual structure & Figs.~\ref{fig:primary-mae}, \ref{fig:metric-participant-results}, \ref{fig:error-agreement}, and \ref{fig:bias-residuals}\\
-Uncertainty analysis & Calibration and selective coverage & Fig.~\ref{fig:uncertainty-results}\\
+Quality gate & Motion-conditioned site weights & Fig.~\ref{fig:dynamic}\\
+Temporal predictor & MAE, RMSE, correlation, and error distribution & Figs.~\ref{fig:primary-mae}, \ref{fig:metric-participant-results}, and \ref{fig:error-agreement}\\
 Surrogate explanations & Gate-level SHAP and LIME summaries & Fig.~\ref{fig:surrogate-results}\\
 \bottomrule
 \end{tabular}
@@ -615,7 +491,7 @@ Algorithms~\ref{alg:loso} and \ref{alg:dynamic} are executable summaries of the 
 \caption{Equation-Linked Participant-Wise LOSO Evaluation}
 \label{alg:loso}
 \begin{algorithmic}[1]
-\REQUIRE Participant set $\mathcal P$; synchronized branches $X_p^{(s)}$; model parameters $\theta$
+\REQUIRE Participant set $\mathcal P$; synchronized branches $\mathbf{X}_p^{(s)}$; model parameters $\boldsymbol{\theta}$
 \FOR{each participant $k\in\mathcal P$}
     \STATE Set $\mathcal P_{\mathrm{te}}=\{k\}$; choose $v\neq k$ for $\mathcal P_{\mathrm{val}}$; assign the remainder to $\mathcal P_{\mathrm{tr}}$.
     \STATE Construct synchronized windows and masks using Eqs.~\eqref{eq:window}--\eqref{eq:masked-fill}.
@@ -627,7 +503,7 @@ Algorithms~\ref{alg:loso} and \ref{alg:dynamic} are executable summaries of the 
     \STATE Run the selective scan defined by Eqs.~\eqref{eq:step-size}--\eqref{eq:block-normalization}.
     \STATE Optimize Eq.~\eqref{eq:complete-objective} on $\mathcal P_{\mathrm{tr}}$.
     \STATE Select $e^\star$ using validation data only [Eq.~\eqref{eq:checkpoint-rule}].
-    \STATE Predict participant $k$ with Eqs.~\eqref{eq:valid-pooling}--\eqref{eq:regression-output}; do not update $\theta$.
+    \STATE Predict participant $k$ with Eqs.~\eqref{eq:valid-pooling}--\eqref{eq:regression-output}; do not update $\boldsymbol{\theta}$.
     \STATE Store window errors from Eq.~\eqref{eq:window-error} and aggregate participant-level metrics.
 \ENDFOR
 \STATE \textbf{return} 20 paired participant-level result vectors, confidence intervals, and matched tests.
@@ -644,10 +520,10 @@ Algorithms~\ref{alg:loso} and \ref{alg:dynamic} are executable summaries of the 
     \STATE Recover normalized gate weights $g_{p,s}$ from Eq.~\eqref{eq:normalized-gate}.
     \STATE Measure gate concentration with Eq.~\eqref{eq:gate-entropy}.
     \STATE Compute prediction error $e_p$ using Eq.~\eqref{eq:window-error}.
-    \STATE Store $(g_{p,s},H(g_p),E_p^{\mathrm{mot}},e_p,s,p)$ without changing the model.
+    \STATE Store $(g_{p,s},H(\mathbf{g}_p),E_p^{\mathrm{mot}},e_p,s,p)$ without changing the model.
 \ENDFOR
 \STATE Bin windows by $E_p^{\mathrm{mot}}$ and summarize gate weights, errors, and correlations.
-\STATE Compute participant-level residual, agreement, calibration, and coverage diagnostics.
+\STATE Compute participant-level errors, CDFs, fold stability, and gate--motion correlations.
 \STATE Fit SHAP and LIME only to the stored gate-level surrogate features.
 \STATE \textbf{return} auditable tables and figures linked to the held-out predictions.
 \end{algorithmic}
@@ -665,7 +541,7 @@ The primary experiment contains 20 folds, one for each participant. In fold $k$,
 This protocol answers a deliberately narrow question: can a system trained on the remaining participants estimate the target for an unseen participant from the same study cohort? It does not use the test participant to tune thresholds, reject difficult windows, or select epochs. Consequently, it is stronger than a window-random split but remains an internal subject-independent evaluation rather than external clinical validation.
 
 \subsection{Secondary SOTA and Ablation Protocol}
-To control the cost of a broad comparison, the secondary study uses five prespecified held-out folds (P1, P5, P9, P13, P17). Each fold again reserves a separate validation participant and excludes the test participant from fitted preprocessing and checkpoint choice. Every method uses 15 epochs and seeds 11, 22, and 33. The study contains 120 completed runs across the SOTA baselines and matched SiteMamba/ablation variants. Seed-level predictions are summarized within fold before the five fold-level values are used for the reported secondary statistics. These results are not substituted for the complete LOSO experiment: they support controlled component analysis, not a stronger generalization claim than the 20-fold study.
+To control the cost of a broad comparison, the secondary study uses five prespecified held-out folds (P1, P5, P9, P13, P17). Each fold again reserves a separate validation participant and excludes the test participant from fitted preprocessing and checkpoint choice. Every method uses 15 epochs and seeds 11, 22, and 33. The study contains 120 completed runs across the SOTA baselines and matched SiteMamba/ablation variants. Seed-level predictions are summarized within fold before the five fold-level values are used for the reported secondary statistics. These results are not substituted for the 20-participant LOSO experiment: they support controlled component analysis, not a stronger generalization claim than the 20-fold study.
 
 \subsection{Training Infrastructure and Computational Budget}
 The archived execution record identifies an AWS-hosted NVIDIA A10G GPU with PyTorch 2.11.0 and CUDA 12.8. The complete training, baseline, ablation, figure-generation, and verification campaign occupied approximately four calendar days of AWS GPU experimentation. This duration describes the full experimental campaign rather than the uninterrupted runtime of one model or one fold. Mixed-precision CUDA execution was used where supported by the training implementation, and GPU memory was released between completed runs.
@@ -687,7 +563,7 @@ All compared models receive the same windowed inputs and participant-wise split.
 \toprule
 Dataset & Multi-site PPG, ECG-aligned windowed subset\\
 Analysis cohort & 20 participants; four wearable sites per participant\\
-Primary claim & Complete 20-participant LOSO\\
+Primary claim & 20-participant LOSO\\
 Statistical unit & Held-out participant\\
 Secondary comparison & Five subject-wise folds\\
 Secondary seeds & 11, 22, 33\\
@@ -701,11 +577,11 @@ Model selection & Lowest validation MAE\\
 \end{table}
 
 \section{Results}
-\subsection{Primary Result: Complete 20-Participant LOSO}
+\subsection{Primary Result: 20-Participant LOSO}
 Table~\ref{tab:primary} is the central result. SiteMamba has the lowest mean MAE across all 20 held-out participants. Its improvement over CNN, LSTM, and Transformer is consistent with the paired tests; the Mamba-2 comparison is less stable across the two paired tests and is not overstated.
 
 \begin{table}[t]
-\caption{Primary complete 20-participant LOSO performance.}
+\caption{Primary 20-participant LOSO performance.}
 \label{tab:primary}
 \centering
 \begin{tabular}{lccc}
@@ -731,7 +607,7 @@ Participant-paired mean MAE differences (baseline minus SiteMamba) are 0.377 for
 \end{figure}
 
 \subsection{Secondary Five-Fold Comparison}
-The secondary comparison is intentionally separated from the primary result. Its fold-level means are: no-accelerometer ablation, MAE 1.938; cross-attention, 2.030; SISO-Mamba-3, 2.212; Full SiteMamba, 2.244; no-quality-gate, 2.332; KID-PPG, 2.379; no-site-dropout, 2.415; and ETCN, 2.638. The five-fold study suggests that cross-attention is a strong alternative at this sequence scale, while SiteMamba remains competitive. It does not overturn the complete 20-fold LOSO result.
+The secondary comparison is intentionally separated from the primary result. Its fold-level means are: no-accelerometer ablation, MAE 1.938; cross-attention, 2.030; SISO-Mamba-3, 2.212; Full SiteMamba, 2.244; no-quality-gate, 2.332; KID-PPG, 2.379; no-site-dropout, 2.415; and ETCN, 2.638. The five-fold study suggests that cross-attention is a strong alternative at this sequence scale, while SiteMamba remains competitive. It does not overturn the 20-fold LOSO result.
 
 \begin{table}[t]
 \caption{Secondary five-fold SOTA/ablation comparison.}
@@ -754,7 +630,7 @@ ETCN & 2.638 & 4.530 & 0.857\\
 \end{table}
 
 \subsection{Dynamic and Explainability Analyses}
-The gate and motion analyses show how the model changes its reliance on site-specific features under different motion regimes. Figure~\ref{fig:dynamic} is a descriptive analysis of the learned gate, not a causal attribution. The remaining diagnostics report residuals, calibration, Bland--Altman agreement, fold stability, participant profiles, ablations, and gate-level SHAP/LIME surrogates.
+The gate and motion analyses show how the model changes its reliance on site-specific features under different motion regimes. Figure~\ref{fig:dynamic} is a descriptive analysis of the learned gate, not a causal attribution. The remaining diagnostics report fold stability, participant profiles, error distributions, ablations, and gate-level SHAP/LIME surrogates.
 
 \begin{figure}[t]
 \centering
@@ -778,85 +654,36 @@ MAE alone does not distinguish a uniformly moderate error from a distribution co
 
 The four panels lead to two conclusions. First, SiteMamba's advantage in mean MAE should be read together with the uncertainty intervals: several model intervals overlap, so the claim rests on paired participant comparisons rather than visual separation of aggregate bars. Second, no single model is uniformly best for every participant. The heatmap contains participant-specific reversals, and the profile plot contains isolated peaks shared by several architectures. Those cases are more consistent with difficult participant or acquisition conditions than with a failure unique to one backbone. This is precisely why the paired LOSO analysis is more informative than pooling all windows.
 
-\subsection{Distributional Error and Agreement}
-Figure~\ref{fig:error-agreement} separates typical performance from tail behaviour. The empirical CDF directly reports the fraction of predictions below any absolute-error threshold; the true-versus-predicted panel tests range coverage and highlights off-diagonal outliers. Most predictions concentrate near the identity line, but the sparse extreme deviations remain visible and motivate the RMSE and participant-level analyses. We therefore interpret the low average error as a summary of the observed cohort, not as a guarantee that every window is reliable.
+\subsection{Distributional Error}
+Figure~\ref{fig:error-agreement} separates typical performance from tail behaviour. The empirical CDF reports the fraction of predictions below each absolute-error threshold and makes sparse large errors visible without adding a redundant pointwise panel.
 
 \begin{figure}[H]
 \centering
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig06_error_cdf}\\[0.3em]
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig07_true_pred}
-\caption{Distributional error and pointwise agreement. Top: empirical CDF of absolute error. Bottom: reference versus prediction with the identity line. The panels expose tail failures and range-dependent deviations that are hidden by the mean MAE.}
+\includegraphics[width=\columnwidth,height=0.25\textheight,keepaspectratio]{fig06_error_cdf}
+\caption{Empirical CDF of absolute error. The curves expose tail failures that are hidden by mean MAE.}
 \label{fig:error-agreement}
 \end{figure}
 
-The CDFs rise rapidly and remain close over much of the common error range, indicating that the principal differences among models are comparatively subtle for typical windows. Separation becomes more consequential in the tail, where a small number of large errors can change RMSE without producing a comparable change in median behaviour. In the scatter plot, the dense central cloud follows the identity line, whereas a limited number of points depart sharply from it. These departures should not be removed merely to improve presentation: they represent the operating conditions under which a subject-independent system is most likely to require uncertainty-aware rejection or additional sensing.
+The CDFs rise rapidly and remain close over much of the common error range, indicating that the principal differences among models are subtle for typical windows. Separation becomes more consequential in the tail, where a small number of large errors can change RMSE without producing a comparable change in median behaviour.
 
-\subsection{Bias, Residuals, and Uncertainty}
-Correlation is insufficient for agreement because a biased estimator can still track the reference closely. The Bland--Altman and residual panels in Fig.~\ref{fig:bias-residuals} examine the error as a function of measurement magnitude and sample index. The central concentration is accompanied by outliers, so uncertainty must be treated as a ranking signal rather than a proof of correctness. Figure~\ref{fig:uncertainty-results} consequently evaluates both calibration and selective coverage. A useful uncertainty score should assign larger values to harder windows and reduce observed error as low-confidence predictions are withheld.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig08_bland_altman}\\[0.3em]
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig09_residuals}
-\caption{Agreement diagnostics. Top: Bland--Altman difference versus mean. Bottom: residual sequence. The horizontal structure and isolated extremes are reported explicitly rather than being absorbed into a single correlation coefficient.}
-\label{fig:bias-residuals}
-\end{figure}
-
-The Bland--Altman panel places most differences near the central band but also reveals asymmetric extreme errors. The residual sequence confirms that the error distribution is sharply concentrated with a sparse tail rather than uniformly diffuse. Consequently, one summary standard deviation is not an adequate description of reliability. The agreement analysis is used here as a diagnostic of the prediction process; it is not presented as interchangeability with a clinical reference instrument.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig10_uncertainty_calibration}\\[0.3em]
-\includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig11_error_coverage}
-\caption{Uncertainty diagnostics. Top: predicted uncertainty against observed MAE. Bottom: error--coverage curve after ranking predictions by uncertainty. These results characterize the present test cohort and are not clinical risk guarantees.}
-\label{fig:uncertainty-results}
-\end{figure}
-
-The calibration curve shows that bins assigned greater uncertainty generally exhibit greater observed error, which is the minimum behaviour required for selective prediction. The coverage analysis asks a stricter question: whether discarding low-confidence windows improves the retained set. The observed ordering supports uncertainty as a useful ranking variable in this cohort, but the absolute calibration may change under a different device or population. For that reason, the manuscript reports both calibration and coverage instead of converting uncertainty into a universal threshold.
-
-\subsection{Quality Gate Behaviour}
-The quality gate is intended to redistribute reliance among sites, not to provide a causal physiological explanation. Figure~\ref{fig:weight-results} first tests for a degenerate solution: the mean and distribution views show whether all windows collapse onto one branch. Figure~\ref{fig:motion-results} then relates the learned weights to observed motion. The signed, site-dependent relationships in Fig.~\ref{fig:dynamic} and the binned summaries indicate that the gate is context dependent rather than a fixed global weighting. Because these associations can also reflect dataset-specific acquisition patterns, we do not interpret them as evidence that motion causes a particular site weight.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig12_site_weights}\\[0.2em]
-\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig13_weight_distributions}
-\caption{Learned site-weight behaviour. Top: mean contribution by site. Bottom: window-level weight distributions. Nonzero variation across branches is necessary for an adaptive gate, but the weights remain model-internal quantities.}
-\label{fig:weight-results}
-\end{figure}
-
-The mean-weight panel shows a clear preference structure, while the distribution panel demonstrates that the allocation is not constant. A fixed weighted average would appear as a narrow distribution around one value for each site; the broader distributions indicate window-dependent modulation. At the same time, unequal average weights may reflect persistent acquisition-quality differences. The gate should therefore be interpreted as a predictive allocation mechanism whose behaviour is auditable, not as a physiological ranking of body sites.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig14_motion_gate}\\[0.2em]
-\includegraphics[width=\columnwidth,height=0.145\textheight,keepaspectratio]{fig16_motion_bins}
-\caption{Motion-conditioned gate analysis. Top: window-level gate weight versus motion. Bottom: summaries across motion quintiles. The panels complement the correlation matrix in Fig.~\ref{fig:dynamic} by exposing nonlinear and site-specific responses.}
-\label{fig:motion-results}
-\end{figure}
-
-The motion analysis adds an important qualification. Window-level scatter is broad, so motion alone does not determine a site weight. Nevertheless, the quintile analysis shows that performance changes across motion regimes and deteriorates in the most difficult regime. This combination---weak determinism at the individual-window level but systematic change after aggregation---is compatible with a gate that uses motion jointly with validity and signal-quality features. It also argues against replacing the learned gate with one hand-written motion threshold.
 
 \subsection{Stability, Ablation, and Surrogate Explanations}
-The complete LOSO result and the five-fold ablation answer different questions. Fold stability assesses whether the primary ranking is dominated by a few participants; the matched ablation asks which components remain useful under a controlled but smaller budget. Figure~\ref{fig:stability-ablation} shows why the no-accelerometer result must be reported rather than hidden: auxiliary sensing is not automatically beneficial. The secondary result supports component-level diagnosis but is too small to replace the 20-participant primary analysis.
+The 20-participant LOSO result and the five-fold ablation answer different questions. Fold stability assesses whether the primary ranking is dominated by a few participants; the matched ablation asks which components remain useful under a controlled but smaller budget. Figure~\ref{fig:stability-ablation} shows why the no-accelerometer result must be reported rather than hidden: auxiliary sensing is not automatically beneficial. The secondary result supports component-level diagnosis but is too small to replace the primary analysis.
 
 \begin{figure}[!t]
 \centering
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig17_fold_stability}\\[0.3em]
 \includegraphics[width=\columnwidth,height=0.18\textheight,keepaspectratio]{fig18_ablation}
-\caption{Robustness and component analysis. Top: fold-level stability for the complete participant-wise comparison. Bottom: matched ablation results from the controlled five-fold study. The two panels are kept separate because their sample sizes and inferential roles differ.}
+\caption{Robustness and component analysis. Top: fold-level stability for the participant-wise comparison. Bottom: matched ablation results from the controlled five-fold study. The two panels are kept separate because their sample sizes and inferential roles differ.}
 \label{fig:stability-ablation}
 \end{figure}
 
 The stability panel shows that between-participant variation remains material for every model, even when the mean ranking favours SiteMamba. The ablation panel is more diagnostic than competitive: removing the accelerometer improves the mean under the smaller protocol, while removing the quality gate or site-related regularization changes performance in the opposite direction. This result does not imply that inertial sensing is intrinsically harmful. It indicates that an auxiliary branch must provide information that exceeds the noise and optimization burden introduced by its fusion pathway.
 
 \paragraph{Failure-case interpretation.}
-The combined diagnostics suggest three distinct failure modes. A participant-level failure appears as consistently elevated error across many windows from the same held-out person; a window-level failure appears as an isolated residual or off-diagonal point; and a fusion failure appears when gate behaviour becomes concentrated or insensitive to a changing quality regime. These modes require different remedies. More temporal capacity may help neither participant shift nor poor sensor contact, while stronger regularization may not correct a synchronization error. Separating the modes prevents every error from being attributed to the backbone.
+The combined diagnostics suggest three distinct failure modes. A participant-level failure appears as consistently elevated error across many windows from the same held-out person; a window-level failure appears in the tail of the absolute-error CDF; and a fusion failure appears when an ablation changes performance materially. These modes require different remedies. More temporal capacity may help neither participant shift nor poor sensor contact, while stronger regularization may not correct a synchronization error.
 
-The participant profiles and fold-stability plot are most informative for the first mode because they preserve subject identity. The residual and agreement plots address the second mode because they preserve individual prediction errors. Gate distributions, motion bins, and ablations address the third by testing whether the fusion mechanism changes in a coherent and non-degenerate way. This division of evidence is important for reproducibility: a future implementation can fail one audit while matching the headline MAE, and that discrepancy should be reported rather than averaged away.
-
-\paragraph{Operational implication.}
-For prospective use, the model should return a prediction together with its uncertainty and the quality information that produced the gate weights. A high-error regime cannot be identified from the target at inference time, but low coverage, extreme motion, unusual gate concentration, or elevated predictive uncertainty can be logged before a decision is made. The present study evaluates those quantities retrospectively; it does not define a deployment threshold. A threshold should be prespecified and calibrated on data that are independent of both model fitting and final evaluation.
+The participant profiles and fold-stability plot are most informative for the first mode because they preserve subject identity. The error CDF addresses the second mode, and the matched ablations address the third. A future implementation can fail one audit while matching the headline MAE, and that discrepancy should be reported rather than averaged away.
 
 SHAP and LIME are applied only to a surrogate of the gate-level summary. Figure~\ref{fig:surrogate-results} shows that both methods emphasize motion- and weight-related features, but their scales and signs are not directly interchangeable. Agreement can support a behavioural interpretation of the gate; disagreement is retained as uncertainty. Neither method identifies a biological mechanism or converts association into causation.
 
@@ -871,9 +698,9 @@ SHAP and LIME are applied only to a surrogate of the gate-level summary. Figure~
 The global SHAP summary assigns the largest importance to a motion-derived feature, whereas the local LIME explanation mixes positive and negative contributions from motion and weight conditions. This difference is expected: SHAP aggregates behaviour over the analysed sample, while LIME explains a local neighbourhood. The two plots therefore answer different questions. Their common value is to expose which gate inputs deserve stress testing; neither plot validates those inputs as causal determinants of physiological error.
 
 \subsection{Cross-Diagnostic Synthesis}
-The diagnostics are mutually constraining. The primary MAE result establishes the central comparison, the fold and participant plots test whether it is broadly distributed, and the residual/CDF analyses reveal the failures hidden by the mean. The uncertainty plots then ask whether those failures can be ranked before the target is known. Finally, the weight, motion, ablation, and surrogate analyses examine whether the proposed fusion mechanism behaves nontrivially and whether its apparent behaviour survives more than one diagnostic view.
+The diagnostics are mutually constraining. The primary MAE result establishes the central comparison, the fold and participant plots test whether it is broadly distributed, and the CDF reveals failures hidden by the mean. The motion, ablation, and surrogate analyses examine whether the proposed fusion mechanism behaves nontrivially.
 
-No single plot is treated as decisive. For example, a favourable correlation cannot compensate for poor agreement, and a visually plausible gate cannot compensate for weak held-out performance. Conversely, the absence of perfect calibration does not erase a participant-level accuracy advantage; it limits how confidently the model can decide when to abstain. Table~\ref{tab:results-evidence} records these evidence boundaries explicitly so that descriptive, inferential, and mechanistic claims are not mixed.
+No single plot is treated as decisive. A favourable correlation or visually plausible gate cannot compensate for weak held-out performance. Table~\ref{tab:results-evidence} records these evidence boundaries so that descriptive, inferential, and mechanistic claims are not mixed.
 
 \begin{table}[!t]
 \centering
@@ -886,41 +713,33 @@ No single plot is treated as decisive. For example, a favourable correlation can
 \toprule
 \textbf{Question and evidence} & \textbf{Supported interpretation and boundary}\\
 \midrule
-Participant-level error (Table~\ref{tab:primary}; Fig.~\ref{fig:primary-mae}) & Lowest mean MAE among the evaluated sequence baselines in complete LOSO; not external-cohort or clinical superiority.\\
+Participant-level error (Table~\ref{tab:primary}; Fig.~\ref{fig:primary-mae}) & Lowest mean MAE among the evaluated sequence baselines in 20-participant LOSO; not external-cohort or clinical superiority.\\
 Participant heterogeneity (Fig.~\ref{fig:metric-participant-results}) & Ranking and error vary across held-out participants; this does not make windows independent observations.\\
-Residuals and uncertainty (Figs.~\ref{fig:bias-residuals}, \ref{fig:uncertainty-results}) & Agreement, tail error, calibration, and selective coverage are inspectable; prospective calibration is not established.\\
-Context-dependent gate (Figs.~\ref{fig:dynamic}, \ref{fig:weight-results}, \ref{fig:motion-results}) & Site weights vary by window and motion-associated context; causal sensor or physiological attribution is not established.\\
-Components and surrogate explanations (Table~\ref{tab:secondary}; Figs.~\ref{fig:stability-ablation}, \ref{fig:surrogate-results}) & The five-fold study diagnoses components and the surrogate describes gate behaviour; neither replaces complete LOSO nor identifies biological mechanisms.\\
+Distributional error (Fig.~\ref{fig:error-agreement}) & The CDF exposes typical and tail error; it does not establish clinical reliability.\\
+Context-dependent gate (Fig.~\ref{fig:dynamic}) & Site weights vary with motion-associated context; causal sensor or physiological attribution is not established.\\
+Components and surrogate explanations (Table~\ref{tab:secondary}; Figs.~\ref{fig:stability-ablation}, \ref{fig:surrogate-results}) & The five-fold study diagnoses components and the surrogate describes gate behaviour; neither replaces 20-participant LOSO nor identifies biological mechanisms.\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \FloatBarrier
 \section{Discussion}
-The principal finding is methodological as well as numerical. Under a complete 20-participant LOSO protocol, SiteMamba achieves the lowest mean MAE among the evaluated sequence baselines. The paired analysis supports an advantage over CNN, LSTM, and Transformer, whereas the evidence relative to Mamba-2 is mixed across tests. This distinction matters: the results justify describing SiteMamba as the best-performing model in the present primary experiment, but they do not justify claiming universal superiority over every state-space implementation.
+The principal finding is methodological as well as numerical. Under the 20-participant LOSO protocol, SiteMamba achieves the lowest mean MAE among the evaluated sequence baselines. The paired analysis supports an advantage over CNN, LSTM, and Transformer, whereas the evidence relative to Mamba-2 is mixed across tests. This distinction matters: the results justify describing SiteMamba as the best-performing model in the present primary experiment, but they do not justify claiming universal superiority over every state-space implementation.
 
-The participant-resolved diagnostics explain why the LOSO design is essential. Error varies appreciably across held-out participants, and a small number of difficult cases contribute disproportionately to RMSE and the residual tail. A random window split would allow participant-specific morphology and acquisition characteristics to appear in both training and test data, making these difficult cases look artificially familiar. By fitting normalization, selecting checkpoints, and estimating uncertainty without the test participant, the present protocol evaluates the intended deployment question: whether the learned mapping transfers to a person not used for model development.
+The participant-resolved diagnostics explain why the LOSO design is essential. Error varies appreciably across held-out participants, and a small number of difficult cases contribute disproportionately to RMSE and the error tail. A random window split would allow participant-specific morphology and acquisition characteristics to appear in both training and test data, making these difficult cases look artificially familiar. By fitting normalization and selecting checkpoints without the test participant, the present protocol evaluates whether the learned mapping transfers to a person not used for model development.
 
 The quality gate provides a second, more specific contribution. The site-weight and motion analyses show that fusion is not constant across windows. This is consistent with the design objective of conditioning on observable signal quality. However, a learned gate weight is neither a causal explanation nor a direct measure of sensor reliability. It is an internal allocation produced jointly by the quality descriptors, site embedding, residual path, and prediction loss. The SHAP and LIME analyses are therefore deliberately restricted to a gate-level surrogate. They help audit model behaviour, but they cannot identify physiological mechanisms.
 
-The secondary study sharpens rather than weakens the interpretation. Cross-attention is competitive under the smaller five-fold budget, and removing the accelerometer improves the mean result in that experiment. These findings show that architecture names alone are insufficient: the value of an auxiliary modality depends on its quality and on the fusion rule used to absorb it. They also demonstrate why the secondary experiment is not merged with the primary LOSO table. It addresses component sensitivity and budget-controlled alternatives, whereas the complete 20-fold experiment supports the main generalization claim.
+The secondary study sharpens rather than weakens the interpretation. Cross-attention is competitive under the smaller five-fold budget, and removing the accelerometer improves the mean result in that experiment. These findings show that architecture names alone are insufficient: the value of an auxiliary modality depends on its quality and on the fusion rule used to absorb it. They also demonstrate why the secondary experiment is not merged with the primary LOSO table. It addresses component sensitivity and budget-controlled alternatives, whereas the 20-fold experiment supports the main generalization claim.
 
-Taken together, the evidence supports a bounded conclusion. SiteMamba is a competitive subject-independent estimator whose selective temporal backbone, site representation, and quality gate can be trained and audited within a leakage-safe pipeline. The contribution is strongest as an integrated experimental design---model, split, uncertainty, residual analysis, and component audit---rather than as a claim that one temporal operator must dominate on every physiological dataset.
+Taken together, the evidence supports a bounded conclusion. SiteMamba is a competitive subject-independent estimator whose selective temporal backbone, site representation, and quality gate can be trained and audited within a leakage-safe pipeline. The contribution is strongest as an integrated experimental design---model, participant-wise split, error analysis, and component audit---rather than as a claim that one temporal operator must dominate on every physiological dataset.
 
-\section{Limitations}
-Several limitations constrain the scope of the conclusions. First, the broad SOTA and ablation comparison uses five held-out folds rather than the complete 20-fold design; its confidence intervals are consequently wide and its rankings may be participant dependent. Second, the cohort and acquisition configuration are limited to the present dataset. LOSO protects against within-cohort participant leakage, but it does not establish generalization to a new institution, device family, demographic distribution, or clinical population. Third, calibration and selective-coverage results are retrospective. They should be re-estimated prospectively before uncertainty is used for rejection or escalation decisions.
-
-Fourth, the quality descriptors and site labels may encode dataset-specific acquisition patterns. The residual fusion path reduces dependence on the gate, but it does not eliminate the possibility that site identity acts as a shortcut. External-device and leave-one-site-out studies are needed to test that failure mode. Finally, the SHAP and LIME results concern a gate-level surrogate and should not be interpreted as causal physiological explanations. Future work should prioritize external cohorts, device-shift experiments, prespecified calibration tests, and sensitivity analyses over adding further model complexity.
-
-\subsection{Reproducibility and Reporting Scope}
-Reproducibility in this setting has three distinct requirements. First, another investigator must be able to reconstruct the participant-wise split, window alignment, training schedule, and metric aggregation; a headline MAE alone is insufficient. Second, the retained artifacts must distinguish executed results from implementation choices and from future experiments. The manuscript therefore reports the complete LOSO result separately from the smaller five-fold study, retains seed and fold structure in the secondary analysis, and attaches each diagnostic to its statistical unit. This prevents a convenient figure, an exploratory ablation, or a window-level count from being mistaken for a new independent confirmation of the main result.
-
-Third, a deployment-oriented report must state what remains unmeasured. In the present study, the model was evaluated on released ECG-aligned windows from a single multi-site cohort; it was not tested prospectively, on a new institution, or under an independently chosen decision threshold. The stored predictions, checkpoints, histories, figures, and source files make the reported experiment auditable, but they do not replace a preregistered external validation. A subsequent study should freeze the preprocessing and model-selection rules before evaluating a new cohort, report all exclusions and failed runs, and assess calibration after the device and acquisition protocol have changed. These reporting boundaries are as important as numerical improvements because they determine which claims can be trusted to survive replication.
 
 \section{Conclusion}
-SiteMamba combines selective state-space temporal modeling with explicit site conditioning and a quality-aware fusion gate. In the complete 20-participant LOSO experiment, it obtains the lowest participant-level MAE among the evaluated sequence baselines, with paired tests, confidence intervals, residual diagnostics, and uncertainty analyses reported at the appropriate statistical unit. The controlled secondary study identifies cross-attention as a strong alternative and shows that auxiliary sensing is not automatically beneficial. The resulting evidence supports SiteMamba as a reproducible and auditable approach to subject-independent physiological estimation, while leaving external-device and external-cohort validation as necessary next steps.
+SiteMamba combines selective state-space temporal modeling with explicit site conditioning and a quality-aware fusion gate. In the 20-participant LOSO experiment, it obtains the lowest participant-level MAE among the evaluated sequence baselines, with paired tests, confidence intervals, and error-distribution diagnostics reported at the appropriate statistical unit. The controlled secondary study identifies cross-attention as a strong alternative and shows that auxiliary sensing is not automatically beneficial. The resulting evidence supports SiteMamba as a reproducible and auditable approach to subject-independent physiological estimation, while leaving external-device and external-cohort validation as necessary next steps.
 
 \nocite{*}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}
+
