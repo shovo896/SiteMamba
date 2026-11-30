@@ -27,15 +27,15 @@ physiological signal estimation, remote photoplethysmography, state-space model,
 
 This problem contains three coupled forms of shift. \emph{Participant shift} changes morphology and baseline dynamics; \emph{site shift} changes the acquisition transfer function; and \emph{window-level quality shift} changes how much each branch should be trusted at a particular time. Treating every channel as equally reliable conflates these sources. Conversely, assigning a separate model to every site prevents statistical sharing and does not resolve participant shift. The desired model must share temporal structure across sites while retaining the ability to condition on acquisition context and observable quality.
 
-The evaluation protocol must match this objective. Overlapping windows from the same participant are statistically dependent; a random window split would place person-specific morphology and acquisition conditions in both training and test sets. We therefore evaluate at the participant level. In every primary fold, the held-out participant contributes neither normalization statistics, gradients, checkpoint decisions, nor calibration choices.
+The evaluation protocol must match this objective. Overlapping windows from the same participant are statistically dependent; a random window split would place person-specific morphology and acquisition conditions in both training and test sets. We therefore evaluate at the participant level. In every primary fold, the held-out participant contributes neither fitted model parameters, target-scaling statistics, gradients, nor checkpoint decisions. Signal channels are standardized independently inside each observed 8-second window, so this transformation does not estimate population statistics.
 
-SiteMamba is the name introduced in this work for the proposed site-aware Mamba architecture; it is not presented as a pre-existing standard model. ``Site'' denotes the four wearable acquisition locations in the released dataset (ring, earring, necklace, and watch), not an agent or a web/content-management source \cite{shao2026multisite}. Each synchronized site branch is projected into a shared latent space and augmented with a site embedding. Observable validity, motion, and signal-quality descriptors parameterize a masked gate over branches. A residual fusion path prevents an erroneous gate value from irreversibly deleting the observation. The fused sequence is then processed by Mamba selective state-space blocks, chosen because they provide content-dependent temporal dynamics with linear sequence scaling \cite{gu2024mamba,dao2024ssm}. The architecture separates acquisition context, reliability modulation, and temporal modeling so that each component can be audited and ablated.
+SiteMamba is the name introduced in this work for the proposed site-aware Mamba architecture; it is not presented as a pre-existing standard model. The term \emph{site} denotes the four wearable acquisition locations in the released dataset (ring, earring, necklace, and watch), not an agent or a web/content-management source \cite{shao2026multisite}. A shared convolutional encoder maps every synchronized site branch to a latent vector and adds a learned site embedding. Learned morphology, measured motion, PPG variability, and spectral concentration parameterize a masked gate over branches. The weighted site vectors remain separate during concatenation and are projected before the official Mamba-3 blocks, which provide selective temporal processing with linear sequence scaling \cite{gu2024mamba,dao2024ssm}. The architecture separates acquisition context, reliability modulation, and temporal modeling so that each component can be audited and ablated.
 
 The empirical design follows a hierarchy of claims. The 20-participant LOSO experiment is the primary test of subject-independent accuracy. A smaller five-fold, three-seed experiment is secondary and is used to compare additional architectures and matched ablations under a controlled computational budget. Participant, error-distribution, motion, fold-stability, and surrogate analyses are diagnostic: they explain where the aggregate result is stable and where it can fail, but they are not promoted to causal physiological evidence.
 
 The paper makes four contributions:
 \begin{enumerate}
-    \item We formulate quality-aware multi-site fusion as a validity-masked simplex with a residual observation path and a selective state-space temporal model.
+    \item We formulate quality-aware multi-site fusion as a validity-masked simplex whose weighted site vectors are concatenated before selective state-space temporal modeling.
     \item We evaluate subject-independent accuracy using 20-participant LOSO, participant-level confidence intervals, and matched statistical tests.
     \item We separate the primary generalization claim from a controlled five-fold study of convolutional, recurrent, attention, state-space, and ablated variants.
     \item We connect equations, algorithms, implementation stages, and diagnostic evidence through reproducible gate, motion, error-distribution, stability, and explanation audits.
@@ -52,7 +52,7 @@ Recent reviews of deep PPG and remote heart-rate estimation emphasize the contin
 
 Recent wearable PPG studies address motion-artifact handling, representation learning, quality assessment, and resource-constrained inference \cite{hao2024motionppg,niwarthana2024wearable,munoz2025quality,gupta2025superlet,nuha2026tinyartifact,li2026sportsppg}. Their emphasis on real-world signal degradation supports the use of a quality-aware fusion mechanism, while also underscoring that robustness claims must remain tied to the evaluated cohort and acquisition protocol.
 
-SiteMamba separates three operations that are often merged: site identity is represented by an embedding, window reliability is represented by observable quality descriptors, and branch allocation is represented by a normalized gate. A residual path preserves direct evidence when the gate is imperfect. This decomposition makes the fusion mechanism testable: weight distributions expose collapse, motion bins expose context dependence, and ablations test whether each additional modality or regularizer improves the controlled experiment.
+SiteMamba separates three operations that are often merged: site identity is represented by an embedding, window reliability is represented by measured and learned quality features, and branch allocation is represented by a normalized gate. Weighted site vectors are concatenated rather than summed, so the input projection can retain site-specific coordinates. This decomposition makes the fusion mechanism testable: weight distributions expose collapse, motion bins expose context dependence, and ablations test whether each additional modality or regularizer improves the controlled experiment.
 
 \subsection{Evaluation Under Participant Shift}
 For wearable and physiological data, the participant---not the window---is the natural unit of generalization. Windows from one person share morphology, sensor placement, and recording conditions, so treating them as independent test samples produces narrow but misleading uncertainty. We therefore aggregate errors within the held-out participant and perform paired comparisons across participants. The 20-participant LOSO result is reported first because it covers the full cohort. The five-fold study is explicitly secondary: it expands architectural coverage and supports ablation, but its smaller statistical unit cannot replace the primary evidence.
@@ -79,7 +79,7 @@ Multi-site PPG dataset \cite{shao2026multisite} & Multi-device PPG, acceleration
 Patch/temporal models \cite{nie2023patchtst,wu2023timesnet} & Patch-based and structured temporal representations & No task-specific multi-site quality design & Generic sequence modeling & Used as current temporal context; SiteMamba adds site embeddings and masked quality fusion.\\
 Transformer variants \cite{liu2024itransformer,wang2024timemixer,zeng2023transformers} & Global or multiscale temporal modeling & Fusion is external to the temporal operator & Generic sequence modeling & Used as current temporal context; SiteMamba retains a separate, auditable quality gate.\\
 Mamba and Mamba-2 \cite{gu2024mamba,dao2024ssm} & Input-dependent state-space sequence modeling & No task-specific multi-site quality design & General sequence modeling & SiteMamba adopts the selective-state principle but adds site embeddings, masked quality fusion, and participant-level diagnostics.\\
-\textbf{SiteMamba (ours)} & \textbf{Subject-independent physiological estimation} & \textbf{Site embedding, validity mask, quality simplex, residual fusion} & \textbf{20-participant LOSO plus controlled secondary study} & \textbf{Jointly exposes temporal modeling, acquisition context, quality modulation, and held-out-participant evaluation in one pipeline.}\\
+\textbf{SiteMamba (ours)} & \textbf{Subject-independent physiological estimation} & \textbf{Site embedding, masked quality simplex, weighted concatenation} & \textbf{20-participant LOSO plus controlled secondary study} & \textbf{Jointly exposes temporal modeling, acquisition context, quality modulation, and held-out-participant evaluation in one pipeline.}\\
 \bottomrule
 \end{tabularx}
 \end{table*}
@@ -100,7 +100,7 @@ where \(T\) is the number of samples and \(C_s\) is the number of sensor channel
 where \(\mathbf{q}_{p}^{(s)}\in\mathbb{R}^{4}\) contains observed validity, motion, temporal-variation, and signal-quality descriptors. The term multi-site therefore refers to multiple wearable acquisition locations; the inputs are released sensor recordings rather than data collected from the web or a content-management system.
 
 \subsection{Architecture Overview}
-Figure~\ref{fig:architecture} shows the single end-to-end definition used throughout this paper. Training-fold statistics first normalize each synchronized branch. A branch-specific projection and learned site embedding map heterogeneous channels to a shared latent width. A validity-masked quality gate assigns nonnegative site weights, and a residual path preserves direct sensor evidence. The fused sequence is then processed by selective state-space blocks and a regression head. Mamba is used specifically as the temporal state-space backbone; SiteMamba denotes the proposed combination of that backbone with site conditioning and quality-aware fusion.
+Figure~\ref{fig:architecture} shows the single end-to-end implementation used throughout this paper. Each channel is standardized within its own 8-second window. A shared convolutional encoder and learned site embedding map the four sites to a common latent width. A validity-masked quality gate assigns nonnegative weights; the weighted site vectors are concatenated and linearly projected. The resulting sequence is processed by residual Mamba-3 blocks and two output heads for heart rate and log variance. SiteMamba denotes this implemented combination of site conditioning, quality-aware fusion, and a Mamba-3 temporal backbone.
 
 \begin{figure*}[t]
 \centering
@@ -108,346 +108,223 @@ Figure~\ref{fig:architecture} shows the single end-to-end definition used throug
 \small
 \fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Synchronized\\PPG and inertial\\site branches}}
 \(\longrightarrow\)
-\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Fold-isolated\\normalization\\and masking}}
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Per-window\\standardization\\and alignment}}
 \(\longrightarrow\)
-\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Site projection\\and quality\\descriptors}}
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Shared CNN,\\site embedding,\\quality features}}
 \(\longrightarrow\)
-\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Masked gate\\and residual\\fusion}}
+\fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Masked gate,\\weighted concat,\\linear projection}}
 \(\longrightarrow\)
 \fbox{\parbox[c][1.25cm][c]{0.15\textwidth}{\centering Selective SSM\\blocks and\\HR regression}}
-\caption{End-to-end SiteMamba architecture. All normalization and learned parameters are estimated without the held-out participant. The site gate uses only descriptors observed in the current window.}
+\caption{Code-faithful SiteMamba architecture. Signal standardization is performed inside each observed window; target scaling and all learned parameters use training participants only.}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Mathematical Definition}
-This subsection defines the architecture in Fig.~\ref{fig:architecture} without introducing an alternative formulation. Bold lowercase symbols denote vectors, bold uppercase symbols denote matrices, and unbolded symbols denote scalars.
+This subsection follows the released implementation exactly. Bold lowercase symbols denote vectors, bold uppercase symbols denote matrices or tensors, and ordinary symbols denote scalars. A model sample is a causal sequence of \(L=53\) aligned 8-second windows. Each window contains \(S=4\) sites, \(C=4\) channels (green PPG and three accelerometer axes), and \(R=200\) samples after downsampling from 100 to 25~Hz:
+\begin{equation}
+    \mathbf{X}_{p,q}\in\mathbb{R}^{L\times S\times C\times R},
+    \qquad
+    \mathbf{y}_{p,q}\in\mathbb{R}^{L}.
+    \label{eq:sequence-input}
+\end{equation}
+Here \(p\) indexes the participant and \(q\) indexes a sequence from that participant.
 
-\subsubsection{Sampling, Windowing, and Synchronization}
-For sampling frequency $f_s$, sample $n$ is acquired at
-$t_n=n/f_s$.
-The multichannel record of participant $p$ is
+\subsubsection{Timestamp Alignment and Window Standardization}
+For participant \(p\), the site with the fewest released windows is selected as the reference site \(b\). For reference-window timestamp \(t_{p,n}^{(b)}\), the matched index at site \(s\) is
 \begin{equation}
-    \mathbf{X}_p=[\mathbf{x}_{p,1},\mathbf{x}_{p,2},\ldots,\mathbf{x}_{p,N_p}]^\top.
-    \label{eq:participant-record}
+    j_{p,n}^{(s)}
+    =\arg\min_j\left|t_{p,j}^{(s)}-t_{p,n}^{(b)}\right|.
+    \label{eq:nearest-time}
 \end{equation}
-A window beginning at index $b$ is
+The aligned tuple is retained only when every absolute timestamp difference is at most 500~ms. This is nearest-timestamp alignment; no waveform cross-correlation offset is estimated.
+
+Let \(x_{p,n,s,c,r}\) be raw sample \(r\) from channel \(c\) in the aligned 8-second window. The implementation standardizes every channel inside its own window:
+\begin{align}
+    \mu_{p,n,s,c}
+    &=\frac{1}{R}\sum_{r=1}^{R}x_{p,n,s,c,r},\\
+    \sigma_{p,n,s,c}
+    &=\sqrt{\frac{1}{R}\sum_{r=1}^{R}
+    (x_{p,n,s,c,r}-\mu_{p,n,s,c})^2},\\
+    \tilde x_{p,n,s,c,r}
+    &=\frac{x_{p,n,s,c,r}-\mu_{p,n,s,c}}
+    {\max(\sigma_{p,n,s,c},\epsilon)}.
+    \label{eq:window-standardization}
+\end{align}
+Non-finite standardized values are replaced by zero. Because \(\mu_{p,n,s,c}\) and \(\sigma_{p,n,s,c}\) use only the current input window, they are not fitted across participants.
+
+Motion is computed before standardization from the three raw acceleration channels:
 \begin{equation}
-    \mathbf{X}_{p,b}^{(w)}=\mathbf{X}_p[b:b+T-1].
-    \label{eq:window}
+    m_{p,n,s}
+    =\sqrt{\sum_{a\in\{x,y,z\}}\frac{1}{R}
+    \sum_{r=1}^{R}(a_{p,n,s,r}-\bar a_{p,n,s})^2}.
+    \label{eq:motion-rms}
 \end{equation}
-Successive windows begin at $b_j=1+(j-1)H$, where $H$ is the
-stride. The $s$th synchronized branch is
-$\mathbf{X}_{p,b}^{(w,s)}\in\mathbb{R}^{T\times C_s}$.
-Sample validity is encoded as
+Sequences contain consecutive aligned windows and never cross a timestamp gap larger than 1500~ms:
 \begin{equation}
-    m_{p,t,c}^{(s)}=\mathbb{I}[x_{p,t,c}^{(s)}\ \text{is observed}].
-    \label{eq:validity-mask}
-\end{equation}
-The relative clock offset of branch $s$ is
-\begin{equation}
-    \tau_p^{(s)}=\arg\max_{\tau}\operatorname{corr}
-    (\mathbf{r}_p^{(1)}(t),\mathbf{r}_p^{(s)}(t+\tau)).
-    \label{eq:clock-offset}
-\end{equation}
-Alignment maps every branch to the common clock,
-\begin{equation}
-    \tilde{\mathbf{x}}_{p,t}^{(s)}
-    =\mathbf{x}_p^{(s)}(t+\tau_p^{(s)}).
-    \label{eq:aligned-signal}
-\end{equation}
-Unavailable samples are zero-filled only after masking,
-\begin{equation}
-    x_{p,t,c}^{(s,0)}=m_{p,t,c}^{(s)}\tilde x_{p,t,c}^{(s)}.
-    \label{eq:masked-fill}
-\end{equation}
-The usable coverage of a branch is
-\begin{equation}
-    \kappa_p^{(s)}=\frac{1}{TC_s}\sum_{t=1}^{T}\sum_{c=1}^{C_s}
-    m_{p,t,c}^{(s)}.
-    \label{eq:coverage}
+    \mathbf{X}_{p,q}
+    =\{\tilde{\mathbf X}_{p,n+\ell}\}_{\ell=0}^{L-1},
+    \qquad
+    \mathbf y_{p,q}
+    =\{y_{p,n+\ell}\}_{\ell=0}^{L-1}.
+    \label{eq:sequence-construction}
 \end{equation}
 
-\subsubsection{Fold-Isolated Normalization and Quality}
-For fold $k$, the training-only channel mean is
+For LOSO fold \(k\), only the heart-rate output scale is estimated across the training participants:
+\begin{align}
+    \mu_y^{(k)}
+    &=\frac{1}{N_k}\sum_{p\in\mathcal P_{\mathrm{tr}}^{(k)}}\sum_n y_{p,n},\\
+    \sigma_y^{(k)}
+    &=\sqrt{\frac{1}{N_k}\sum_{p\in\mathcal P_{\mathrm{tr}}^{(k)}}
+    \sum_n(y_{p,n}-\mu_y^{(k)})^2}.
+    \label{eq:target-statistics}
+\end{align}
+
+\subsubsection{Shared Site Encoder and Quality Gate}
+A shared convolutional encoder maps each standardized site window to \(d_s=48\) features. A learned site embedding is then added:
 \begin{equation}
-    \mu_c^{(k)}=\frac{\sum_{p\in\mathcal P_{\mathrm{tr}}^{(k)}}\sum_t
-    m_{p,t,c}x_{p,t,c}}
-    {\sum_{p\in\mathcal P_{\mathrm{tr}}^{(k)}}\sum_t m_{p,t,c}+\epsilon}.
-    \label{eq:train-mean}
+    \mathbf z_{p,q,\ell,s}
+    =\operatorname{Enc}_{\mathrm{CNN}}
+    (\tilde{\mathbf X}_{p,q,\ell,s})+\mathbf e_s,
+    \qquad
+    \mathbf z_{p,q,\ell,s}\in\mathbb{R}^{d_s}.
+    \label{eq:site-representation}
 \end{equation}
-The corresponding variance is
+The encoder is the implemented stack of three strided Conv1D--GroupNorm--SiLU stages followed by adaptive average pooling.
+
+For the green-PPG channel, let \(P_{p,q,\ell,s}(f)\) be its discrete Fourier power. Spectral concentration in the 0.7--3.5~Hz band is
 \begin{equation}
-    (s_c^{(k)})^2=
-    \frac{\sum_{p,t}m_{p,t,c}(x_{p,t,c}-\mu_c^{(k)})^2}
-    {\sum_{p,t}m_{p,t,c}+\epsilon}.
-    \label{eq:train-variance}
+    \gamma_{p,q,\ell,s}
+    =\frac{\max_{f\in[0.7,3.5]}P_{p,q,\ell,s}(f)}
+    {\sum_{f\in[0.7,3.5]}P_{p,q,\ell,s}(f)+\epsilon}.
+    \label{eq:spectral-concentration}
 \end{equation}
-Every split is normalized with the frozen training statistics,
+The actual gate feature is the concatenation
 \begin{equation}
-    \bar x_{p,t,c}^{(k)}
-    =m_{p,t,c}\frac{x_{p,t,c}-\mu_c^{(k)}}{s_c^{(k)}+\epsilon}.
-    \label{eq:frozen-normalization}
-\end{equation}
-Three-axis motion magnitude is summarized as
-\begin{equation}
-    a_{p,t}=\sqrt{a_{p,t,x}^2+a_{p,t,y}^2+a_{p,t,z}^2}.
-    \label{eq:motion-magnitude}
-\end{equation}
-Window-level motion energy is
-\begin{equation}
-    E_{p}^{\mathrm{mot}}=\frac{1}{T}\sum_{t=1}^{T}a_{p,t}^{2}.
-    \label{eq:motion-energy}
-\end{equation}
-Local temporal variation is
-\begin{equation}
-    V_p^{(s)}=\frac{1}{T-1}\sum_{t=2}^{T}
-    \|\mathbf{x}_{p,t}^{(s)}-\mathbf{x}_{p,t-1}^{(s)}\|_2.
-    \label{eq:local-variation}
-\end{equation}
-A generic signal-quality ratio is
-\begin{equation}
-    Q_p^{(s)}=\frac{\operatorname{Var}(\mathcal B_{\mathrm{sig}}
-    \mathbf{x}_p^{(s)})}
-    {\operatorname{Var}(\mathcal B_{\mathrm{noise}}\mathbf{x}_p^{(s)})+\epsilon}.
-    \label{eq:quality-ratio}
-\end{equation}
-The branch quality vector becomes
-\begin{equation}
-    \mathbf{q}_p^{(s)}=[\kappa_p^{(s)},E_p^{\mathrm{mot}},
-    V_p^{(s)},Q_p^{(s)}]^\top.
+    \mathbf q_{p,q,\ell,s}
+    =\left[\mathbf z_{p,q,\ell,s};
+    \log(1+m_{p,q,\ell,s});
+    \operatorname{Std}_r(\tilde x_{p,q,\ell,s,\mathrm{PPG},r});
+    \gamma_{p,q,\ell,s}\right]
+    \in\mathbb{R}^{d_s+3}.
     \label{eq:quality-vector}
 \end{equation}
-Quality features use training-fold standardization,
+A two-layer SiLU network produces one logit per site:
 \begin{equation}
-    \bar q_{p,j}^{(s,k)}
-    =\frac{q_{p,j}^{(s)}-\mu_{q,j}^{(k)}}{s_{q,j}^{(k)}+\epsilon}.
-    \label{eq:quality-standardization}
-\end{equation}
-A branch is eligible for fusion when
-\begin{equation}
-    v_p^{(s)}=\mathbb{I}[\kappa_p^{(s)}\geq\kappa_{\min}].
-    \label{eq:branch-eligibility}
-\end{equation}
-
-\subsubsection{Site Representation and Quality-Aware Fusion}
-The categorical site vector is
-\begin{equation*}
-    \mathbf{c}_s=\operatorname{onehot}(s)\in\{0,1\}^{S}.
-\end{equation*}
-Its learned embedding is
-\begin{equation}
-    \mathbf{e}_s=\mathbf{E}_s\mathbf{c}_s.
-    \label{eq:site-embedding-full}
-\end{equation}
-The branch projection is
-\begin{equation}
-    \mathbf{u}_{p,t}^{(s)}
-    =\mathbf{W}_x^{(s)}\bar{\mathbf{x}}_{p,t}^{(s)}
-    +\mathbf{b}_x^{(s)}.
-    \label{eq:branch-projection}
-\end{equation}
-Site-conditioned tokens are
-\begin{equation}
-    \mathbf{r}_{p,t}^{(s)}
-    =\operatorname{LN}(\mathbf{u}_{p,t}^{(s)}+\mathbf{e}_s).
-    \label{eq:site-token}
-\end{equation}
-Invalid tokens are suppressed by
-\begin{equation}
-    \hat{\mathbf{r}}_{p,t}^{(s)}
-    =v_p^{(s)}\mathbf{r}_{p,t}^{(s)}.
-    \label{eq:valid-token}
-\end{equation}
-The branch summary is
-\begin{equation}
-    \bar{\mathbf{r}}_p^{(s)}
-    =\frac{\sum_t m_{p,t}^{(s)}\hat{\mathbf{r}}_{p,t}^{(s)}}
-    {\sum_t m_{p,t}^{(s)}+\epsilon}.
-    \label{eq:branch-summary}
-\end{equation}
-The hidden quality state is
-\begin{equation}
-    \mathbf{h}_{q,p}^{(s)}
-    =\rho(\mathbf{W}_q\mathbf{q}_p^{(s)}+\mathbf{b}_q).
-    \label{eq:quality-hidden}
-\end{equation}
-The unmasked gate logit is
-\begin{equation}
-    \alpha_{p,s}=\mathbf{w}_g^\top\mathbf{h}_{q,p}^{(s)}+b_{g,s}.
+    \alpha_{p,q,\ell,s}
+    =\mathbf w_2^\top
+    \operatorname{SiLU}(\mathbf W_1\mathbf q_{p,q,\ell,s}+\mathbf b_1)+b_2.
     \label{eq:gate-logit}
 \end{equation}
-The masked logit is
+
+Let \(a_{p,q,\ell,s}\in\{0,1\}\) denote site availability. It is one for all aligned sites during ordinary evaluation. During training, site dropout samples one Bernoulli keep mask per batch item and site, broadcasts it over the \(L\) windows, and forces at least one site to remain:
 \begin{equation}
-    \tilde\alpha_{p,s}=\alpha_{p,s}+(1-v_p^{(s)})\log\epsilon.
-    \label{eq:masked-logit}
-\end{equation}
-Normalized site weights are
-\begin{equation}
-    g_{p,s}=\frac{\exp(\tilde\alpha_{p,s})}
-    {\sum_{j=1}^{S}\exp(\tilde\alpha_{p,j})}.
-    \label{eq:normalized-gate}
-\end{equation}
-Their simplex constraint is
-\begin{equation*}
-    g_{p,s}\geq0,\qquad\sum_{s=1}^{S}g_{p,s}=1.
-\end{equation*}
-Gate concentration is summarized by entropy,
-\begin{equation}
-    H(\mathbf{g}_p)=-\sum_{s=1}^{S}g_{p,s}\log(g_{p,s}+\epsilon).
-    \label{eq:gate-entropy}
-\end{equation}
-The weighted fusion token is
-\begin{equation}
-    \mathbf{f}_{p,t}=\sum_{s=1}^{S}g_{p,s}\hat{\mathbf{r}}_{p,t}^{(s)}.
-    \label{eq:weighted-fusion}
-\end{equation}
-The residual multi-branch path is
-\begin{equation}
-    \mathbf{r}_{p,t}^{\mathrm{res}}=
-    \mathbf{W}_r\operatorname{concat}_{s=1}^{S}
-    (\hat{\mathbf{r}}_{p,t}^{(s)}).
-    \label{eq:residual-branch}
-\end{equation}
-The complete fused input is
-\begin{equation}
-    \mathbf{h}_{p,t}^{(0)}
-    =\operatorname{LN}(\mathbf{f}_{p,t}+\mathbf{r}_{p,t}^{\mathrm{res}}).
-    \label{eq:fused-input}
-\end{equation}
-During training, site dropout uses
-\begin{equation}
-    \breve{\mathbf{h}}_{p,t}^{(s)}=\frac{\delta_{p,s}}{1-\pi_s}
-    \hat{\mathbf{r}}_{p,t}^{(s)},\quad
-    \delta_{p,s}\sim\operatorname{Bernoulli}(1-\pi_s).
+    d_{i,s}\sim\operatorname{Bernoulli}(1-\pi_s),
+    \qquad
+    a_{i,\ell,s}=d_{i,s},
+    \qquad
+    \sum_{s=1}^{S}d_{i,s}\geq1.
     \label{eq:site-dropout}
 \end{equation}
-
-\subsubsection{Selective State-Space Dynamics}
-The positive step size at block $\ell$ is
+The masked softmax is
 \begin{equation}
-    \boldsymbol{\Delta}_{p,t}^{(\ell)}
-    =\operatorname{softplus}(\mathbf{W}_\Delta^{(\ell)}
-    \mathbf{h}_{p,t}^{(\ell-1)}+\mathbf{b}_\Delta^{(\ell)}).
-    \label{eq:step-size}
-\end{equation}
-The discretized transition is
-\begin{equation}
-    \bar{\mathbf{A}}_{p,t}^{(\ell)}
-    =\exp(\operatorname{diag}(\boldsymbol{\Delta}_{p,t}^{(\ell)})
-    \mathbf{A}^{(\ell)}).
-    \label{eq:discrete-a}
-\end{equation}
-The discretized input operator is
-\begin{equation}
-    \bar{\mathbf{B}}_{p,t}^{(\ell)}
-    =\bigl(\bar{\mathbf{A}}_{p,t}^{(\ell)}-\mathbf{I}\bigr)
-    (\mathbf{A}^{(\ell)})^{-1}\mathbf{B}_{p,t}^{(\ell)}.
-    \label{eq:discrete-b}
-\end{equation}
-The latent state update is
-\begin{equation}
-    \mathbf{z}_{p,t}^{(\ell)}
-    =\bar{\mathbf{A}}_{p,t}^{(\ell)}\mathbf{z}_{p,t-1}^{(\ell)}
-    +\bar{\mathbf{B}}_{p,t}^{(\ell)}\mathbf{h}_{p,t}^{(\ell-1)}.
-    \label{eq:ssm-recurrence-full}
-\end{equation}
-The state-space output is
-\begin{equation}
-    \mathbf{o}_{p,t}^{(\ell)}
-    =\mathbf{C}_{p,t}^{(\ell)}\mathbf{z}_{p,t}^{(\ell)}
-    +\mathbf{D}^{(\ell)}\mathbf{h}_{p,t}^{(\ell-1)}.
-    \label{eq:ssm-output-full}
-\end{equation}
-The content-dependent control is
-\begin{equation}
-    \mathbf{d}_{p,t}^{(\ell)}
-    =\sigma(\mathbf{W}_d^{(\ell)}\mathbf{h}_{p,t}^{(\ell-1)}
-    +\mathbf{b}_d^{(\ell)}).
-    \label{eq:ssm-control}
-\end{equation}
-The gated block output is
-\begin{equation}
-    \tilde{\mathbf{o}}_{p,t}^{(\ell)}
-    =\mathbf{o}_{p,t}^{(\ell)}\odot\mathbf{d}_{p,t}^{(\ell)}.
-    \label{eq:gated-output}
-\end{equation}
-Residual propagation gives
-\begin{equation}
-    \mathbf{h}_{p,t}^{(\ell)}
-    =\mathbf{h}_{p,t}^{(\ell-1)}
-    +\mathbf{W}_o^{(\ell)}\tilde{\mathbf{o}}_{p,t}^{(\ell)}.
-    \label{eq:block-residual}
-\end{equation}
-The next block receives
-\begin{equation}
-    \check{\mathbf{h}}_{p,t}^{(\ell)}
-    =\operatorname{LN}(\mathbf{h}_{p,t}^{(\ell)}).
-    \label{eq:block-normalization}
-\end{equation}
-The scan cost grows as
-\begin{equation}
-    \mathcal C_{\mathrm{scan}}=\mathcal O(LTd^2+LTSd).
-    \label{eq:scan-complexity}
+    g_{p,q,\ell,s}
+    =\frac{a_{p,q,\ell,s}\exp(\alpha_{p,q,\ell,s})}
+    {\sum_{j=1}^{S}a_{p,q,\ell,j}\exp(\alpha_{p,q,\ell,j})},
+    \qquad
+    \sum_{s=1}^{S}g_{p,q,\ell,s}=1.
+    \label{eq:masked-gate}
 \end{equation}
 
-\subsubsection{Prediction, Optimization, and Selection}
-Validity-aware pooling is
+\subsubsection{Weighted Concatenation and Mamba-3 Backbone}
+The implementation does not sum site features or add a separate residual fusion branch. It preserves site coordinates by concatenating the weighted vectors:
 \begin{equation}
-    \bar{\mathbf{h}}_p=\frac{\sum_t m_{p,t}\mathbf{h}_{p,t}^{(L)}}
-    {\sum_t m_{p,t}+\epsilon}.
-    \label{eq:valid-pooling}
+    \mathbf v_{p,q,\ell}
+    =\operatorname{concat}_{s=1}^{S}
+    \left(g_{p,q,\ell,s}\mathbf z_{p,q,\ell,s}\right)
+    \in\mathbb{R}^{Sd_s}.
+    \label{eq:weighted-concat}
 \end{equation}
-The regression output is
+A learned projection maps this vector to \(d=128\):
 \begin{equation}
-    \hat y_p=\mathbf{W}_{\mathrm{pred}}\bar{\mathbf{h}}_p+b_{\mathrm{pred}},
-    \label{eq:regression-output}
+    \mathbf h_{p,q,\ell}^{(0)}
+    =\mathbf W_{\mathrm{in}}\mathbf v_{p,q,\ell}+\mathbf b_{\mathrm{in}}.
+    \label{eq:input-projection}
 \end{equation}
-where \(\mathbf{W}_{\mathrm{pred}}\in\mathbb{R}^{1\times d}\) and
-\(b_{\mathrm{pred}}\in\mathbb{R}\). Window error is
+The temporal length is padded to a multiple of the implemented Mamba-3 chunk size and cropped after the backbone. For each of the two blocks, the code-level recurrence is
 \begin{equation}
-    e_p=y_p-\hat y_p.
-    \label{eq:window-error}
+    \mathbf H^{(r)}
+    =\mathbf H^{(r-1)}
+    +\operatorname{Mamba3}_{r}
+    \left(\operatorname{LN}_{r}(\mathbf H^{(r-1)})\right),
+    \qquad r=1,2.
+    \label{eq:mamba-wrapper}
 \end{equation}
-The absolute-error loss is
+The official Mamba-3 module internally implements the selective state-space scan. Equation~\eqref{eq:mamba-wrapper} is the exact wrapper executed by this work; unexposed internal \(A,B,C,D\) parameterizations are not redefined here. After cropping to the original \(L\) steps, final layer normalization gives \(\mathbf h_{p,q,\ell}\).
+
+\subsubsection{Sequence Outputs and Implemented Objective}
+A two-layer SiLU head predicts normalized heart rate at every sequence step, which is converted to BPM with training-participant statistics:
+\begin{align}
+    u_{p,q,\ell}
+    &=\mathbf w_{h,2}^{\top}
+    \operatorname{SiLU}(\mathbf W_{h,1}\mathbf h_{p,q,\ell}+\mathbf b_{h,1})
+    +b_{h,2},\\
+    \hat y_{p,q,\ell}
+    &=\mu_y^{(k)}+\sigma_y^{(k)}u_{p,q,\ell}.
+    \label{eq:hr-output}
+\end{align}
+A second two-layer head predicts clipped log variance:
 \begin{equation}
-    \mathcal L_{\mathrm{MAE}}=\frac{1}{N}\sum_{p=1}^{N}|e_p|.
-    \label{eq:mae-loss}
+    \nu_{p,q,\ell}
+    =\operatorname{clip}\!\left(
+    \mathbf w_{\nu,2}^{\top}
+    \operatorname{SiLU}(\mathbf W_{\nu,1}\mathbf h_{p,q,\ell}
+    +\mathbf b_{\nu,1})+b_{\nu,2},-6,6\right).
+    \label{eq:logvar-output}
 \end{equation}
-The squared-error loss is
-\begin{equation}
-    \mathcal L_{\mathrm{MSE}}=\frac{1}{N}\sum_{p=1}^{N}e_p^2.
-    \label{eq:mse-loss}
-\end{equation}
-A robust alternative is
-\begin{equation}
-    \mathcal L_{\mathrm{Huber}}=
-    \frac{1}{N}\sum_{p=1}^{N}\operatorname{Huber}_\delta(e_p).
+The model is trained on all \(L\) targets, while stored evaluation metrics use the final step \(\ell=L\).
+
+With \(e_{i,\ell}=\hat y_{i,\ell}-y_{i,\ell}\), the implemented Huber term uses \(\delta=5\):
+\begin{align}
+    \mathcal L_{\mathrm{Huber}}
+    &=\frac{1}{BL}\sum_{i=1}^{B}\sum_{\ell=1}^{L}
+    \operatorname{Huber}_{5}(e_{i,\ell}),\\
+    \operatorname{Huber}_{\delta}(e)
+    &=
+    \begin{cases}
+    \tfrac12 e^2,& |e|\leq\delta,\\
+    \delta(|e|-\tfrac12\delta),& |e|>\delta.
+    \end{cases}
     \label{eq:huber-loss}
-\end{equation}
-Gate regularization is
+\end{align}
+The heteroscedastic Gaussian term is
 \begin{equation}
-    \mathcal L_{\mathrm{gate}}
-    =\frac{1}{N}\sum_{p=1}^{N}\sum_{s=1}^{S}g_{p,s}^{2}.
-    \label{eq:gate-regularization}
+    \mathcal L_{\mathrm{NLL}}
+    =\frac{1}{2BL}\sum_{i=1}^{B}\sum_{\ell=1}^{L}
+    \left[\exp(-\nu_{i,\ell})e_{i,\ell}^{2}+\nu_{i,\ell}\right].
+    \label{eq:nll-loss}
 \end{equation}
-Parameter regularization is
+The temporal difference term is
 \begin{equation}
-    \mathcal L_{\mathrm{weight}}
-    =\sum_{\theta_i\in\boldsymbol{\theta}}\theta_i^2.
-    \label{eq:weight-regularization}
+    \mathcal L_{\mathrm{temp}}
+    =\frac{1}{B(L-1)}
+    \sum_{i=1}^{B}\sum_{\ell=2}^{L}
+    \operatorname{SmoothL1}
+    \left((\hat y_{i,\ell}-\hat y_{i,\ell-1})
+    -(y_{i,\ell}-y_{i,\ell-1})\right).
+    \label{eq:temporal-loss}
 \end{equation}
-The optimized objective is
+The exact optimized objective is
 \begin{equation}
-    \mathcal L_{\mathrm{total}}
-    =\mathcal L_{\mathrm{MAE}}
-    +\lambda_g\mathcal L_{\mathrm{gate}}
-    +\lambda_w\mathcal L_{\mathrm{weight}}.
+    \mathcal L
+    =\mathcal L_{\mathrm{Huber}}
+    +0.05\mathcal L_{\mathrm{NLL}}
+    +0.10\mathcal L_{\mathrm{temp}}.
     \label{eq:complete-objective}
 \end{equation}
-Finally, validation-only checkpoint selection is
+Parameters are updated with AdamW at learning rate \(3\times10^{-4}\), weight decay \(10^{-3}\), and gradient-norm clipping at 1.0. There is no explicit gate-concentration penalty in the implementation. Validation-only checkpoint selection is
 \begin{equation}
     e^\star=\arg\min_e
-    \operatorname{MAE}(\mathcal D_{\mathrm{val}}; \theta_e).
+    \operatorname{MAE}(\mathcal D_{\mathrm{val}};\boldsymbol{\theta}_e).
     \label{eq:checkpoint-rule}
 \end{equation}
 
@@ -459,11 +336,12 @@ Finally, validation-only checkpoint selection is
 \toprule
 Symbol & Role & Estimated from & Frozen for held-out participant?\\
 \midrule
-$\mu_c^{(k)},s_c^{(k)}$ & Channel normalization statistics & Training participants in fold $k$ & Yes\\
-$\mathbf{q}_p^{(s)}$ & Window quality and motion descriptors & Current observed window & Deterministic at inference\\
+$\mu_{p,n,s,c},\sigma_{p,n,s,c}$ & Per-window channel statistics & Current observed 8-second window & Recomputed deterministically\\
+$\mu_y^{(k)},\sigma_y^{(k)}$ & Heart-rate output scale & Training participants in fold $k$ & Yes\\
+$\mathbf{q}_{p,q,\ell,s}$ & Learned and measured gate features & Current observed window and trained encoder & Recomputed without adaptation\\
 $\mathbf{e}_s$ & Learned site embedding & Training/validation optimization & Yes\\
-$g_{p,s}$ & Quality-conditioned site weight & Current window and trained gate & Recomputed without adaptation\\
-$\mathbf{A},\mathbf{B},\mathbf{C},\mathbf{D}$ & State-space dynamics & Training/validation optimization & Yes\\
+$g_{p,q,\ell,s}$ & Quality-conditioned site weight & Current window and trained gate & Recomputed without adaptation\\
+$\boldsymbol{\theta}$ & Encoder, gate, Mamba-3, and output-head parameters & Training participants; validation-selected epoch & Yes\\
 $e^\star$ & Selected checkpoint & Validation participant only & Yes\\
 \bottomrule
 \end{tabular}
@@ -491,20 +369,20 @@ Algorithms~\ref{alg:loso} and \ref{alg:dynamic} are executable summaries of the 
 \caption{Equation-Linked Participant-Wise LOSO Evaluation}
 \label{alg:loso}
 \begin{algorithmic}[1]
-\REQUIRE Participant set $\mathcal P$; synchronized branches $\mathbf{X}_p^{(s)}$; model parameters $\boldsymbol{\theta}$
+\REQUIRE Participant set $\mathcal P$; released site windows and timestamps
 \FOR{each participant $k\in\mathcal P$}
     \STATE Set $\mathcal P_{\mathrm{te}}=\{k\}$; choose $v\neq k$ for $\mathcal P_{\mathrm{val}}$; assign the remainder to $\mathcal P_{\mathrm{tr}}$.
-    \STATE Construct synchronized windows and masks using Eqs.~\eqref{eq:window}--\eqref{eq:masked-fill}.
-    \STATE Estimate $\mu_c^{(k)}$ and $s_c^{(k)}$ on $\mathcal P_{\mathrm{tr}}$ only using Eqs.~\eqref{eq:train-mean}--\eqref{eq:train-variance}.
-    \STATE Freeze those statistics and normalize every split with Eq.~\eqref{eq:frozen-normalization}.
-    \STATE Compute quality vectors with Eqs.~\eqref{eq:motion-magnitude}--\eqref{eq:quality-vector}.
-    \STATE Form site-conditioned tokens using Eqs.~\eqref{eq:site-embedding-full}--\eqref{eq:branch-summary}.
-    \STATE Compute masked gate weights and fused inputs using Eqs.~\eqref{eq:quality-hidden}--\eqref{eq:fused-input}.
-    \STATE Run the selective scan defined by Eqs.~\eqref{eq:step-size}--\eqref{eq:block-normalization}.
+    \STATE Align sites by Eq.~\eqref{eq:nearest-time}; retain tuples within 500~ms.
+    \STATE Standardize each input window using Eq.~\eqref{eq:window-standardization}; compute motion with Eq.~\eqref{eq:motion-rms}.
+    \STATE Form 53-window sequences using Eq.~\eqref{eq:sequence-construction}.
+    \STATE Estimate only $\mu_y^{(k)},\sigma_y^{(k)}$ on $\mathcal P_{\mathrm{tr}}$ using Eq.~\eqref{eq:target-statistics}.
+    \STATE Encode sites and form gate features using Eqs.~\eqref{eq:site-representation}--\eqref{eq:quality-vector}.
+    \STATE Compute masked weights and weighted concatenation using Eqs.~\eqref{eq:gate-logit}--\eqref{eq:input-projection}.
+    \STATE Run the residual Mamba-3 wrapper in Eq.~\eqref{eq:mamba-wrapper}.
     \STATE Optimize Eq.~\eqref{eq:complete-objective} on $\mathcal P_{\mathrm{tr}}$.
     \STATE Select $e^\star$ using validation data only [Eq.~\eqref{eq:checkpoint-rule}].
-    \STATE Predict participant $k$ with Eqs.~\eqref{eq:valid-pooling}--\eqref{eq:regression-output}; do not update $\boldsymbol{\theta}$.
-    \STATE Store window errors from Eq.~\eqref{eq:window-error} and aggregate participant-level metrics.
+    \STATE Predict all sequence steps with Eqs.~\eqref{eq:hr-output}--\eqref{eq:logvar-output}; do not update $\boldsymbol{\theta}$.
+    \STATE Store the final-step prediction from each sequence and aggregate participant-level metrics.
 \ENDFOR
 \STATE \textbf{return} 20 paired participant-level result vectors, confidence intervals, and matched tests.
 \end{algorithmic}
@@ -515,14 +393,13 @@ Algorithms~\ref{alg:loso} and \ref{alg:dynamic} are executable summaries of the 
 \label{alg:dynamic}
 \begin{algorithmic}[1]
 \REQUIRE Frozen fold models; held-out windows; stored predictions
-\FOR{each held-out window $p$}
-    \STATE Compute motion magnitude and energy using Eqs.~\eqref{eq:motion-magnitude}--\eqref{eq:motion-energy}.
-    \STATE Recover normalized gate weights $g_{p,s}$ from Eq.~\eqref{eq:normalized-gate}.
-    \STATE Measure gate concentration with Eq.~\eqref{eq:gate-entropy}.
-    \STATE Compute prediction error $e_p$ using Eq.~\eqref{eq:window-error}.
-    \STATE Store $(g_{p,s},H(\mathbf{g}_p),E_p^{\mathrm{mot}},e_p,s,p)$ without changing the model.
+\FOR{each held-out sequence $q$}
+    \STATE Recover final-step motion $m_{p,q,L,s}$ from Eq.~\eqref{eq:motion-rms}.
+    \STATE Recover final-step gate weights $g_{p,q,L,s}$ from Eq.~\eqref{eq:masked-gate}.
+    \STATE Compute $e_{p,q,L}=\hat y_{p,q,L}-y_{p,q,L}$ using Eq.~\eqref{eq:hr-output}.
+    \STATE Store $(g_{p,q,L,s},m_{p,q,L,s},e_{p,q,L},s,p)$ without changing the model.
 \ENDFOR
-\STATE Bin windows by $E_p^{\mathrm{mot}}$ and summarize gate weights, errors, and correlations.
+\STATE Bin sequences by mean final-step motion and summarize gate weights, errors, and correlations.
 \STATE Compute participant-level errors, CDFs, fold stability, and gate--motion correlations.
 \STATE Fit SHAP and LIME only to the stored gate-level surrogate features.
 \STATE \textbf{return} auditable tables and figures linked to the held-out predictions.
@@ -536,7 +413,7 @@ We use the public \emph{Multi-site PPG} dataset (the \texttt{snowballlab/Multisi
 We align the four device streams using their released window timestamps: the site with the fewest windows supplies the reference times, and a nearest window from every other site is retained only when its timestamp lies within 500~ms. Signals are downsampled from 100 to 25~Hz, yielding 200 samples per 8-second channel; each input window is standardized independently, while raw accelerometer variability is retained for the motion score. Labels outside 30--240~BPM are removed. A model example then consists of 53 consecutive overlapping windows (about 60 seconds), with no sequence crossing a participant boundary. This description identifies the exact dataset subset and processing unit; it does not convert this research cohort into an external or clinical validation set.
 
 \subsection{Primary 20-Fold LOSO Protocol}
-The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; one participant from the remaining set is reserved for validation; and all other participants form the training set. Window extraction is performed within each participant record, but all fitted operations remain fold isolated: normalization statistics, quality-feature standardization, model parameters, early-stopping decisions, and checkpoint selection are computed without the held-out participant. The selected checkpoint is evaluated once on all windows from participant $k$, after which window-level predictions are aggregated to participant-level MAE, RMSE, correlation, and bias. The 20 resulting participant scores are the statistical units for confidence intervals and paired tests.
+The primary experiment contains 20 folds, one for each participant. In fold $k$, participant $k$ is the test participant; the next participant in the fixed cyclic order is reserved for validation; and all other participants form the training set. Window standardization is local to each observed window and therefore does not fit cross-participant statistics. The fitted operations that remain fold isolated are heart-rate output scaling, model parameters, and validation-based checkpoint selection. The selected checkpoint is evaluated once on participant $k$; the final prediction of each 53-window sequence is aggregated to participant-level MAE, RMSE, correlation, and bias. The 20 resulting participant scores are the statistical units for confidence intervals and paired tests.
 
 This protocol answers a deliberately narrow question: can a system trained on the remaining participants estimate the target for an unseen participant from the same study cohort? It does not use the test participant to tune thresholds, reject difficult windows, or select epochs. Consequently, it is stronger than a window-random split but remains an internal subject-independent evaluation rather than external clinical validation.
 
@@ -728,7 +605,7 @@ The principal finding is methodological as well as numerical. Under the 20-parti
 
 The participant-resolved diagnostics explain why the LOSO design is essential. Error varies appreciably across held-out participants, and a small number of difficult cases contribute disproportionately to RMSE and the error tail. A random window split would allow participant-specific morphology and acquisition characteristics to appear in both training and test data, making these difficult cases look artificially familiar. By fitting normalization and selecting checkpoints without the test participant, the present protocol evaluates whether the learned mapping transfers to a person not used for model development.
 
-The quality gate provides a second, more specific contribution. The site-weight and motion analyses show that fusion is not constant across windows. This is consistent with the design objective of conditioning on observable signal quality. However, a learned gate weight is neither a causal explanation nor a direct measure of sensor reliability. It is an internal allocation produced jointly by the quality descriptors, site embedding, residual path, and prediction loss. The SHAP and LIME analyses are therefore deliberately restricted to a gate-level surrogate. They help audit model behaviour, but they cannot identify physiological mechanisms.
+The quality gate provides a second, more specific contribution. The site-weight and motion analyses show that fusion is not constant across windows. This is consistent with the design objective of conditioning on observable signal quality. However, a learned gate weight is neither a causal explanation nor a direct measure of sensor reliability. It is an internal allocation produced jointly by the encoded morphology, measured quality features, site embedding, weighted concatenation, and prediction loss. The SHAP and LIME analyses are therefore deliberately restricted to a gate-level surrogate. They help audit model behaviour, but they cannot identify physiological mechanisms.
 
 The secondary study sharpens rather than weakens the interpretation. Cross-attention is competitive under the smaller five-fold budget, and removing the accelerometer improves the mean result in that experiment. These findings show that architecture names alone are insufficient: the value of an auxiliary modality depends on its quality and on the fusion rule used to absorb it. They also demonstrate why the secondary experiment is not merged with the primary LOSO table. It addresses component sensitivity and budget-controlled alternatives, whereas the 20-fold experiment supports the main generalization claim.
 
